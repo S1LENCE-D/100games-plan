@@ -159,11 +159,15 @@ fun HomeScreen(
     val horizontalContentPadding = if (configuration.screenWidthDp >= 600) 24.dp else 16.dp
     val gridState = rememberLazyGridState()
     ScrollProbe(screen = "首页") { gridState.isScrollInProgress }
+    var lastFilterName by rememberSaveable { mutableStateOf<String?>(null) }
 
+    // 只在用户主动切换筛选时回到顶部；从详情/游戏返回时保留原滚动位置。
     LaunchedEffect(uiState.filter) {
-        if (gridState.firstVisibleItemIndex > 0) {
+        val filterName = uiState.filter.name
+        if (lastFilterName != null && lastFilterName != filterName && gridState.firstVisibleItemIndex > 0) {
             gridState.animateScrollToItem(0)
         }
+        lastFilterName = filterName
     }
 
     Scaffold(

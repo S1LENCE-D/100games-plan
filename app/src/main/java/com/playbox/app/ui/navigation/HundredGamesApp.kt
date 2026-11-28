@@ -204,6 +204,12 @@ private fun HundredGamesNavHost(
                 container = container,
                 gameSlug = route.gameId,
                 onExit = navigateToLobby,
+                onSupport = {
+                    navigateToLobby()
+                    navController.navigate(DonationRoute) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
     }

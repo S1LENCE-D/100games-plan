@@ -1,5 +1,8 @@
 package com.playbox.app.games.connectfour
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -25,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -347,6 +351,26 @@ private fun ConnectFourBoard(
     val yellow = Color(0xFFF0C64F)
     val enabled = state.hasStarted && state.humanTurn && !state.isGameOver && !state.isAiThinking && !state.showResult
     var pressedColumn by remember { mutableIntStateOf(-1) }
+    val fall = remember { Animatable(1f) }
+    var fallingMove by remember { mutableStateOf<ConnectFourMove?>(null) }
+    var lastMoveCount by remember { mutableIntStateOf(state.moveCount) }
+    LaunchedEffect(state.moveCount) {
+        if (state.moveCount > lastMoveCount) {
+            state.lastMove?.let { move ->
+                fallingMove = move
+                fall.snapTo(0f)
+                fall.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 230, easing = FastOutSlowInEasing),
+                )
+                fallingMove = null
+            }
+        } else if (state.moveCount < lastMoveCount) {
+            fallingMove = null
+            fall.snapTo(1f)
+        }
+        lastMoveCount = state.moveCount
+    }
     Box(modifier = modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawRoundRect(color = frameColor, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.035f))
@@ -368,8 +392,12 @@ private fun ConnectFourBoard(
                     )
                     drawCircle(color = Color.Black.copy(alpha = 0.22f), radius = radius, center = center + Offset(0f, radius * 0.08f))
                     drawCircle(color = emptyHole, radius = radius, center = center)
-                    val player = state.board[row * CONNECT_FOUR_COLUMNS + column]
-                    if (player != 0) {
+                    val cellIndex = row * CONNECT_FOUR_COLUMNS + column
+                    val animatingThisCell = fallingMove?.let {
+                        it.row * CONNECT_FOUR_COLUMNS + it.column == cellIndex
+                    } == true
+                    val player = state.board[cellIndex]
+                    if (player != 0 && !animatingThisCell) {
                         drawCircle(
                             color = if (player == CONNECT_FOUR_RED) red else yellow,
                             radius = radius * 0.92f,
@@ -382,8 +410,7 @@ private fun ConnectFourBoard(
                             style = Stroke(width = 1.2f),
                         )
                     }
-                    val cellIndex = row * CONNECT_FOUR_COLUMNS + column
-                    if (cellIndex in state.winningCells) {
+                    if (cellIndex in state.winningCells && fallingMove == null) {
                         drawCircle(
                             color = scheme.tertiary,
                             radius = radius * 1.06f,
@@ -393,15 +420,43 @@ private fun ConnectFourBoard(
                     }
                 }
             }
-            state.lastMove?.let { last ->
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.75f),
-                    radius = radius * 0.18f,
-                    center = Offset(
-                        x = cellWidth * (last.column + 0.5f),
-                        y = cellHeight * (last.row + 0.5f),
-                    ),
-                )
+            if (fallingMove == null) {
+                state.lastMove?.let { last ->
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.75f),
+                        radius = radius * 0.18f,
+                        center = Offset(
+                            x = cellWidth * (last.column + 0.5f),
+                            y = cellHeight * (last.row + 0.5f),
+                        ),
+                    )
+                }
+            }
+            fallingMove?.let { move ->
+                val player = state.board[move.row * CONNECT_FOUR_COLUMNS + move.column]
+                if (player != 0) {
+                    val x = cellWidth * (move.column + 0.5f)
+                    val endY = cellHeight * (move.row + 0.5f)
+                    val startY = -cellHeight * 0.8f
+                    val y = startY + (endY - startY) * fall.value
+                    val center = Offset(x, y)
+                    drawCircle(
+                        color = Color.Black.copy(alpha = 0.22f),
+                        radius = radius,
+                        center = center + Offset(0f, radius * 0.08f),
+                    )
+                    drawCircle(
+                        color = if (player == CONNECT_FOUR_RED) red else yellow,
+                        radius = radius * 0.92f,
+                        center = center,
+                    )
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.2f),
+                        radius = radius * 0.92f,
+                        center = center,
+                        style = Stroke(width = 1.2f),
+                    )
+                }
             }
         }
         Row(modifier = Modifier.fillMaxSize()) {
