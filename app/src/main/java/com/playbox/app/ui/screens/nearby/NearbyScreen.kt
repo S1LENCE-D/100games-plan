@@ -292,6 +292,10 @@ fun NearbyRouteScreen(
                     onNextChess = viewModel::nextChessRound,
                     onXiangqiPoint = viewModel::tapXiangqiPoint,
                     onNextXiangqi = viewModel::nextXiangqiRound,
+                    onConnectFourColumn = viewModel::dropConnectFour,
+                    onNextConnectFour = viewModel::nextConnectFourRound,
+                    onReversiCell = viewModel::playReversiCell,
+                    onNextReversi = viewModel::nextReversiRound,
                     onUnoPlay = viewModel::tapUnoCard,
                     onUnoDraw = viewModel::drawUnoCard,
                     onNextUno = viewModel::nextUnoRound,
@@ -372,6 +376,10 @@ private fun NearbyContent(
     onNextChess: () -> Unit,
     onXiangqiPoint: (XiangqiPoint) -> Unit,
     onNextXiangqi: () -> Unit,
+    onConnectFourColumn: (Int) -> Unit,
+    onNextConnectFour: () -> Unit,
+    onReversiCell: (Int) -> Unit,
+    onNextReversi: () -> Unit,
     onUnoPlay: (Int, com.playbox.app.games.uno.UnoColor?) -> Unit,
     onUnoDraw: () -> Unit,
     onNextUno: () -> Unit,
@@ -454,6 +462,18 @@ private fun NearbyContent(
             state = state,
             onPoint = onXiangqiPoint,
             onNext = onNextXiangqi,
+            onDisconnect = onDisconnect,
+        )
+        NearbyStage.CONNECT_FOUR -> NearbyConnectFourContent(
+            state = state,
+            onColumn = onConnectFourColumn,
+            onNext = onNextConnectFour,
+            onDisconnect = onDisconnect,
+        )
+        NearbyStage.REVERSI -> NearbyReversiContent(
+            state = state,
+            onCell = onReversiCell,
+            onNext = onNextReversi,
             onDisconnect = onDisconnect,
         )
         NearbyStage.UNO -> NearbyUnoContent(
@@ -717,6 +737,22 @@ private fun ConnectedLobby(
             title = "双人井字棋",
             description = "轮流落子，先连成三子者获胜。",
             onClick = { onChooseGame(NearbyGame.TIC_TAC_TOE) },
+            centered = true,
+            icon = Icons.Filled.Apps,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        GameEntryCard(
+            title = "联机四子棋",
+            description = "7×6 棋盘，房主执红先手，先连四子者获胜。",
+            onClick = { onChooseGame(NearbyGame.CONNECT_FOUR) },
+            centered = true,
+            icon = Icons.Filled.GridOn,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        GameEntryCard(
+            title = "联机黑白棋",
+            description = "8×8 棋盘，房主执黑先手，夹住并翻转对方棋子。",
+            onClick = { onChooseGame(NearbyGame.REVERSI) },
             centered = true,
             icon = Icons.Filled.Apps,
         )

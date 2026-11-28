@@ -50,6 +50,8 @@ class NearbyViewModel(
     private var gomokuMatch: GomokuMatch? = null
     private var chessMatch: ChessMatch? = null
     private var xiangqiMatch: XiangqiMatch? = null
+    private var connectFourMatch: ConnectFourMatch? = null
+    private var reversiMatch: ReversiMatch? = null
     private var unoEngine: UnoEngine? = null
     private var ddzEngine: DdzEngine? = null
     private var ballEngine: BallBattleEngine? = null
@@ -206,6 +208,8 @@ class NearbyViewModel(
                 gomoku = NearbyGomokuUiState(),
                 chess = NearbyChessUiState(),
                 xiangqi = NearbyXiangqiUiState(),
+                connectFour = NearbyConnectFourUiState(),
+                reversi = NearbyReversiUiState(),
                 error = null,
             )
         }
@@ -235,6 +239,8 @@ class NearbyViewModel(
             NearbyGame.XIANGQI -> NearbyStage.XIANGQI
             NearbyGame.UNO -> NearbyStage.UNO
             NearbyGame.DDZ -> NearbyStage.DDZ
+            NearbyGame.CONNECT_FOUR -> NearbyStage.CONNECT_FOUR
+            NearbyGame.REVERSI -> NearbyStage.REVERSI
         }
         if (state.isHost) lockRoomForGame()
         _uiState.update {
@@ -249,6 +255,8 @@ class NearbyViewModel(
                 gomoku = NearbyGomokuUiState(),
                 chess = NearbyChessUiState(),
                 xiangqi = NearbyXiangqiUiState(),
+                connectFour = NearbyConnectFourUiState(),
+                reversi = NearbyReversiUiState(),
                 uno = null,
                 ddz = null,
                 error = null,
@@ -265,6 +273,8 @@ class NearbyViewModel(
             NearbyGame.XIANGQI -> if (state.isHost) startXiangqiMatch(XiangqiColor.RED)
             NearbyGame.UNO -> if (state.isHost) startUnoHost()
             NearbyGame.DDZ -> if (state.isHost) startDdzHost()
+            NearbyGame.CONNECT_FOUR -> if (state.isHost) startConnectFourMatch(CONNECT_FOUR_RED)
+            NearbyGame.REVERSI -> if (state.isHost) startReversiMatch(REVERSI_BLACK)
             NearbyGame.RPS -> Unit
         }
     }
@@ -724,6 +734,91 @@ class NearbyViewModel(
         }
     }
 
+    fun dropConnectFour(column: Int) {
+        val state = _uiState.value
+        if (state.stage != NearbyStage.CONNECT_FOUR) return
+        val match = connectFourMatch ?: return
+        if (!match.dropLocal(column)) return
+        sendReliable("FM|$column")
+        syncConnectFour()
+    }
+
+    fun nextConnectFourRound() {
+        val state = _uiState.value
+        if (state.stage != NearbyStage.CONNECT_FOUR || !state.connectFour.isGameOver || !state.isHost) return
+        connectFourMatch?.reset()
+        sendReliable("FN")
+        syncConnectFour()
+    }
+
+    private fun startConnectFourMatch(localPlayer: Int) {
+        connectFourMatch = ConnectFourMatch(localPlayer)
+        syncConnectFour()
+    }
+
+    private fun syncConnectFour() {
+        val match = connectFourMatch ?: return
+        _uiState.update {
+            it.copy(
+                stage = NearbyStage.CONNECT_FOUR,
+                game = NearbyGame.CONNECT_FOUR,
+                connectFour = NearbyConnectFourUiState(
+                    board = match.board,
+                    currentPlayer = match.currentPlayer,
+                    winner = match.winner,
+                    winningCells = match.winningCells,
+                    lastMove = match.lastMove,
+                    isDraw = match.isDraw,
+                ),
+                error = null,
+            )
+        }
+    }
+
+    fun playReversiCell(index: Int) {
+        val state = _uiState.value
+        if (state.stage != NearbyStage.REVERSI) return
+        val match = reversiMatch ?: return
+        if (!match.playLocal(index)) return
+        sendReliable("RM|$index")
+        syncReversi()
+    }
+
+    fun nextReversiRound() {
+        val state = _uiState.value
+        if (state.stage != NearbyStage.REVERSI || !state.reversi.isGameOver || !state.isHost) return
+        reversiMatch?.reset()
+        sendReliable("RN")
+        syncReversi()
+    }
+
+    private fun startReversiMatch(localPlayer: Int) {
+        reversiMatch = ReversiMatch(localPlayer)
+        syncReversi()
+    }
+
+    private fun syncReversi() {
+        val match = reversiMatch ?: return
+        _uiState.update {
+            it.copy(
+                stage = NearbyStage.REVERSI,
+                game = NearbyGame.REVERSI,
+                reversi = NearbyReversiUiState(
+                    board = match.board,
+                    currentPlayer = match.currentPlayer,
+                    isGameOver = match.isGameOver,
+                    lastMove = match.lastMove,
+                    passedPlayer = match.passedPlayer,
+                    blackCount = match.blackCount,
+                    whiteCount = match.whiteCount,
+                    winner = match.winner,
+                    moveCount = match.moveCount,
+                ),
+                error = null,
+            )
+        }
+    }
+
     fun tapChessSquare(square: ChessSquare) {
         val state = _uiState.value
         if (state.stage != NearbyStage.CHESS) return
@@ -1115,6 +1210,8 @@ class NearbyViewModel(
                     NearbyGame.XIANGQI -> NearbyStage.XIANGQI
                     NearbyGame.UNO -> NearbyStage.UNO
                     NearbyGame.DDZ -> NearbyStage.DDZ
+                    NearbyGame.CONNECT_FOUR -> NearbyStage.CONNECT_FOUR
+                    NearbyGame.REVERSI -> NearbyStage.REVERSI
                 }
                 if (_uiState.value.stage == stage && _uiState.value.game == game) return@let
                 if (_uiState.value.isHost) lockRoomForGame()
@@ -1130,6 +1227,8 @@ class NearbyViewModel(
                         gomoku = NearbyGomokuUiState(),
                         chess = NearbyChessUiState(),
                         xiangqi = NearbyXiangqiUiState(),
+                        connectFour = NearbyConnectFourUiState(),
+                        reversi = NearbyReversiUiState(),
                         uno = null,
                         ddz = null,
                         error = null,
@@ -1145,6 +1244,8 @@ class NearbyViewModel(
                 if (game == NearbyGame.DDZ) {
                     _uiState.update { it.copy(ddz = null) }
                 }
+                if (game == NearbyGame.CONNECT_FOUR) startConnectFourMatch(CONNECT_FOUR_YELLOW)
+                if (game == NearbyGame.REVERSI) startReversiMatch(REVERSI_WHITE)
                 if (game == NearbyGame.ROULETTE && _uiState.value.isHost) startRouletteHost()
             }
             "S" -> {
@@ -1163,6 +1264,28 @@ class NearbyViewModel(
                 if (_uiState.value.stage != NearbyStage.GOMOKU) return
                 gomokuMatch?.reset()
                 syncGomoku()
+            }
+            "FM" -> {
+                if (_uiState.value.stage != NearbyStage.CONNECT_FOUR) return
+                val column = parts.getOrNull(1)?.toIntOrNull() ?: return
+                connectFourMatch?.dropRemote(column)
+                syncConnectFour()
+            }
+            "FN" -> {
+                if (_uiState.value.stage != NearbyStage.CONNECT_FOUR) return
+                connectFourMatch?.reset()
+                syncConnectFour()
+            }
+            "RM" -> {
+                if (_uiState.value.stage != NearbyStage.REVERSI) return
+                val index = parts.getOrNull(1)?.toIntOrNull() ?: return
+                reversiMatch?.playRemote(index)
+                syncReversi()
+            }
+            "RN" -> {
+                if (_uiState.value.stage != NearbyStage.REVERSI) return
+                reversiMatch?.reset()
+                syncReversi()
             }
             "CM" -> {
                 if (_uiState.value.stage != NearbyStage.CHESS) return
@@ -1227,18 +1350,24 @@ class NearbyViewModel(
             }
             "UN" -> Unit
             "B" -> {
-                if (_uiState.value.stage != NearbyStage.CONNECTED) {
-                    resetGameState()
-                    _uiState.update {
-                        it.copy(
-                            stage = NearbyStage.CONNECTED,
-                            game = null,
-                            gomoku = NearbyGomokuUiState(),
-                            chess = NearbyChessUiState(),
-                            xiangqi = NearbyXiangqiUiState(),
-                            error = null,
-                        )
+                if (parts.size == 1) {
+                    if (_uiState.value.stage != NearbyStage.CONNECTED) {
+                        resetGameState()
+                        _uiState.update {
+                            it.copy(
+                                stage = NearbyStage.CONNECTED,
+                                game = null,
+                                gomoku = NearbyGomokuUiState(),
+                                chess = NearbyChessUiState(),
+                                xiangqi = NearbyXiangqiUiState(),
+                                connectFour = NearbyConnectFourUiState(),
+                                reversi = NearbyReversiUiState(),
+                                error = null,
+                            )
+                        }
                     }
+                } else {
+                    handleBombState(parts)
                 }
             }
             "DS" -> {
@@ -1290,7 +1419,6 @@ class NearbyViewModel(
                 if (playerIndex <= 0) return
                 processBombGuess(value, playerIndex)
             }
-            "B" -> handleBombState(parts)
             "K" -> handleBallBuild(parts)
             "L" -> handleBallSeed(parts)
             "F" -> handleBallFinished(parts)
@@ -1455,6 +1583,8 @@ class NearbyViewModel(
         gomokuMatch = null
         chessMatch = null
         xiangqiMatch = null
+        connectFourMatch = null
+        reversiMatch = null
         unoEngine = null
         ddzEngine = null
         stopBallBattle()
@@ -1470,6 +1600,8 @@ class NearbyViewModel(
                 gomoku = NearbyGomokuUiState(),
                 chess = NearbyChessUiState(),
                 xiangqi = NearbyXiangqiUiState(),
+                connectFour = NearbyConnectFourUiState(),
+                reversi = NearbyReversiUiState(),
                 uno = null,
                 ddz = null,
                 bomb = BombUiState(),
@@ -1504,6 +1636,10 @@ class NearbyViewModel(
     companion object {
         private const val GOMOKU_BLACK = 1
         private const val GOMOKU_WHITE = 2
+        private const val CONNECT_FOUR_RED = 1
+        private const val CONNECT_FOUR_YELLOW = 2
+        private const val REVERSI_BLACK = 1
+        private const val REVERSI_WHITE = 2
 
         fun factory(
             application: Application,

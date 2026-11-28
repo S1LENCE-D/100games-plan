@@ -1,6 +1,10 @@
 package com.playbox.app.games
 
 import com.playbox.app.games.chess.ChessColor
+import com.playbox.app.games.connectfour.ConnectFourEngine
+import com.playbox.app.games.connectfour.ConnectFourSnapshot
+import com.playbox.app.games.reversi.ReversiEngine
+import com.playbox.app.games.reversi.ReversiSnapshot
 import com.playbox.app.games.chess.ChessEngine
 import com.playbox.app.games.chess.ChessMove
 import com.playbox.app.games.chess.ChessSnapshot
@@ -53,6 +57,30 @@ class SaveSnapshotTest {
         )
         assertEquals(engine.sideToMove, restored.sideToMove)
         assertEquals(engine.pieceAt(5, 4), restored.pieceAt(5, 4))
+    }
+
+    @Test
+    fun `connect four snapshot restores the dropped pieces`() {
+        val engine = ConnectFourEngine()
+        assertEquals(5, engine.drop(3))
+        val restored = ConnectFourEngine.restore(
+            json.decodeFromString<ConnectFourSnapshot>(json.encodeToString(engine.snapshot())),
+        )
+        assertEquals(engine.board, restored.board)
+        assertEquals(engine.currentPlayer, restored.currentPlayer)
+        assertEquals(1, restored.moveCount)
+    }
+
+    @Test
+    fun `reversi snapshot restores the board and side to move`() {
+        val engine = ReversiEngine()
+        assertTrue(engine.play(19).isNotEmpty())
+        val restored = ReversiEngine.restore(
+            json.decodeFromString<ReversiSnapshot>(json.encodeToString(engine.snapshot())),
+        )
+        assertEquals(engine.board, restored.board)
+        assertEquals(engine.currentPlayer, restored.currentPlayer)
+        assertEquals(engine.blackCount, restored.blackCount)
     }
 
     @Test

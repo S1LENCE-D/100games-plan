@@ -18,6 +18,7 @@ import com.playbox.app.games.xiangqi.XiangqiPoint
 import com.playbox.app.games.uno.UnoCard
 import com.playbox.app.games.uno.UnoColor
 import com.playbox.app.games.doudizhu.DdzSnapshot
+import com.playbox.app.games.connectfour.ConnectFourMove
 
 enum class NearbySignalQuality {
     UNKNOWN,
@@ -49,6 +50,8 @@ enum class NearbyStage {
     XIANGQI,
     UNO,
     DDZ,
+    CONNECT_FOUR,
+    REVERSI,
 }
 
 @Immutable
@@ -151,6 +154,31 @@ data class NearbyGomokuUiState(
 }
 
 @Immutable
+data class NearbyConnectFourUiState(
+    val board: List<Int> = List(42) { 0 },
+    val currentPlayer: Int = 1,
+    val winner: Int = 0,
+    val winningCells: List<Int> = emptyList(),
+    val lastMove: ConnectFourMove? = null,
+    val isDraw: Boolean = false,
+) {
+    val isGameOver: Boolean get() = winner != 0 || isDraw
+}
+
+@Immutable
+data class NearbyReversiUiState(
+    val board: List<Int> = List(64) { 0 },
+    val currentPlayer: Int = 1,
+    val isGameOver: Boolean = false,
+    val lastMove: Int? = null,
+    val passedPlayer: Int = 0,
+    val blackCount: Int = 2,
+    val whiteCount: Int = 2,
+    val winner: Int = 0,
+    val moveCount: Int = 4,
+)
+
+@Immutable
 data class NearbyUiState(
     val stage: NearbyStage = NearbyStage.IDLE,
     val peers: List<NearbyPeer> = emptyList(),
@@ -173,6 +201,8 @@ data class NearbyUiState(
     val xiangqi: NearbyXiangqiUiState = NearbyXiangqiUiState(),
     val uno: UnoOnlineState? = null,
     val ddz: DdzSnapshot? = null,
+    val connectFour: NearbyConnectFourUiState = NearbyConnectFourUiState(),
+    val reversi: NearbyReversiUiState = NearbyReversiUiState(),
     val signalRssi: Int? = null,
     val signalQuality: NearbySignalQuality = NearbySignalQuality.UNKNOWN,
 )

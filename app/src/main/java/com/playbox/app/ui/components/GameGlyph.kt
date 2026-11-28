@@ -206,6 +206,31 @@ private fun DrawScope.drawUnifiedGlyph(
             )
         }
 
+        GameId.CONNECT_FOUR -> {
+            listOf(5f, 10f, 15f, 20f).forEach { y ->
+                drawCircle(color = ink, radius = unit * 2.2f, center = p(9f, y))
+            }
+            drawCircle(color = ink.copy(alpha = 0.55f), radius = unit * 2.2f, center = p(15f, 20f))
+        }
+
+        GameId.REVERSI -> {
+            drawCircle(color = ink, radius = unit * 5.2f, center = p(9f, 12f))
+            drawCircle(
+                color = ink,
+                radius = unit * 5.2f,
+                center = p(15f, 12f),
+                style = Stroke(width = stroke * 1.2f),
+            )
+            drawCircle(color = ink.copy(alpha = 0.25f), radius = unit * 2.4f, center = p(15f, 12f))
+        }
+
+        GameId.SIMON -> {
+            drawCircle(color = ink.copy(alpha = 0.9f), radius = unit * 3.2f, center = p(8.5f, 8.5f))
+            drawCircle(color = ink.copy(alpha = 0.65f), radius = unit * 3.2f, center = p(15.5f, 8.5f))
+            drawCircle(color = ink.copy(alpha = 0.4f), radius = unit * 3.2f, center = p(8.5f, 15.5f))
+            drawCircle(color = ink.copy(alpha = 0.75f), radius = unit * 3.2f, center = p(15.5f, 15.5f))
+        }
+
         GameId.FIFTEEN_PUZZLE -> {
             val coordinates = listOf(4f, 9.66f, 15.33f)
             coordinates.forEachIndexed { row, y ->

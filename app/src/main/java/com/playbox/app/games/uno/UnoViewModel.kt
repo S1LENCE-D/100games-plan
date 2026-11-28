@@ -115,7 +115,7 @@ class UnoViewModel(
 
     private fun commitPlay(index: Int, color: UnoColor?) {
         if (!engine.playCard(index, color)) return
-        FeedbackController.drop()
+        FeedbackController.card()
         syncState()
         val state = _uiState.value
         if (state.isGameOver) {

@@ -25,6 +25,9 @@ import com.playbox.app.games.doudizhu.DdzPlay
 import com.playbox.app.games.doudizhu.DdzSnapshot
 import com.playbox.app.games.doudizhu.DdzSuit
 import com.playbox.app.games.doudizhu.classifyDdz
+import com.playbox.app.games.connectfour.ConnectFourEngine
+import com.playbox.app.games.connectfour.ConnectFourMove
+import com.playbox.app.games.reversi.ReversiEngine
 import java.util.UUID
 import kotlin.random.Random
 
@@ -46,6 +49,8 @@ object NearbyProtocol {
     const val GAME_XIANGQI = "xiangqi"
     const val GAME_UNO = "uno"
     const val GAME_DDZ = "ddz"
+    const val GAME_CONNECT_FOUR = "connect_four"
+    const val GAME_REVERSI = "reversi"
 
     fun encodeRoomName(name: String): ByteArray {
         val trimmed = name.trim().ifBlank { DEFAULT_ROOM_NAME }
@@ -73,6 +78,8 @@ enum class NearbyGame(val wire: String) {
     XIANGQI(NearbyProtocol.GAME_XIANGQI),
     UNO(NearbyProtocol.GAME_UNO),
     DDZ(NearbyProtocol.GAME_DDZ),
+    CONNECT_FOUR(NearbyProtocol.GAME_CONNECT_FOUR),
+    REVERSI(NearbyProtocol.GAME_REVERSI),
     ;
 
     companion object {
@@ -382,6 +389,76 @@ class XiangqiMatch(val localColor: XiangqiColor) {
     fun applyRemote(move: XiangqiMove): Boolean = if (isGameOver) false else engine.makeMove(move)
     fun reset() { engine = XiangqiEngine(); clear() }
     private fun clear() { selected = null; legalTargets = emptyList() }
+}
+
+/** 联机四子棋：房主执红先手，客人执黄。只同步落子列，棋盘两端按同一规则推进。 */
+class ConnectFourMatch(
+    val localPlayer: Int,
+) {
+    private var engine = ConnectFourEngine()
+
+    val board: List<Int> get() = engine.board
+    val currentPlayer: Int get() = engine.currentPlayer
+    val winner: Int get() = engine.winner
+    val winningCells: List<Int> get() = engine.winningCells
+    val lastMove: ConnectFourMove? get() = engine.lastDrop
+    val isDraw: Boolean get() = engine.isDraw
+    val isGameOver: Boolean get() = engine.isGameOver
+    val moveCount: Int get() = engine.moveCount
+    val isLocalTurn: Boolean get() = !engine.isGameOver && engine.currentPlayer == localPlayer
+
+    fun dropLocal(column: Int): Boolean {
+        if (!isLocalTurn || !engine.canDrop(column)) return false
+        return engine.drop(column) >= 0
+    }
+
+    fun dropRemote(column: Int): Boolean {
+        if (engine.currentPlayer == localPlayer) return false
+        if (engine.isGameOver || !engine.canDrop(column)) return false
+        return engine.drop(column) >= 0
+    }
+
+    fun reset() {
+        engine = ConnectFourEngine()
+    }
+}
+
+/** 联机黑白棋：房主执黑先手，客人执白；落子后自动处理跳过回合。 */
+class ReversiMatch(
+    val localPlayer: Int,
+) {
+    private var engine = ReversiEngine()
+
+    val board: List<Int> get() = engine.board
+    val currentPlayer: Int get() = engine.currentPlayer
+    val legalMoves: List<Int> get() = engine.legalMoves
+    val isGameOver: Boolean get() = engine.isGameOver
+    val lastMove: Int? get() = engine.lastMove
+    val passedPlayer: Int get() = engine.passedPlayer
+    val blackCount: Int get() = engine.blackCount
+    val whiteCount: Int get() = engine.whiteCount
+    val winner: Int get() = engine.winner
+    val moveCount: Int get() = engine.moveCount
+    val isLocalTurn: Boolean get() = !engine.isGameOver && engine.currentPlayer == localPlayer
+
+    fun playLocal(index: Int): Boolean {
+        if (!isLocalTurn || !engine.canPlay(index)) return false
+        engine.play(index)
+        engine.advancePassIfNeeded()
+        return true
+    }
+
+    fun playRemote(index: Int): Boolean {
+        if (engine.currentPlayer == localPlayer) return false
+        if (engine.isGameOver || !engine.canPlay(index)) return false
+        engine.play(index)
+        engine.advancePassIfNeeded()
+        return true
+    }
+
+    fun reset() {
+        engine = ReversiEngine()
+    }
 }
 
 /** 双人联机 UNO 的紧凑状态，避免超过 BLE 单包载荷。 */

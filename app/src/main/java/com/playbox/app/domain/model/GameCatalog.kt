@@ -93,6 +93,42 @@ object GameCatalog {
             category = GameCategory.STRATEGY,
         ),
         GameInfo(
+            id = GameId.CONNECT_FOUR,
+            name = "四子棋",
+            tagline = "轮流落子，先连四子",
+            rules = listOf(
+                "7×6 竖立棋盘，红方先手；点击任意一列，棋子会落到该列最底部。",
+                "横、竖、斜任意方向先连成四子即获胜；棋盘填满且无人连成四子时平局。",
+                "支持人机对战与双人同屏，人机模式可选择先手或后手。",
+                "棋子落下前无法移动，注意提前封堵对手的连线。",
+            ),
+            category = GameCategory.STRATEGY,
+        ),
+        GameInfo(
+            id = GameId.REVERSI,
+            name = "黑白棋",
+            tagline = "夹住对手，翻转棋盘",
+            rules = listOf(
+                "8×8 棋盘，黑棋先手；只能在能夹住对方棋子的位置落子。",
+                "落子后，横、竖、斜方向被夹住的对手棋子全部翻成己方颜色。",
+                "无子可下时自动跳过；双方都无法落子时，棋子多的一方获胜。",
+                "支持人机对战与双人同屏，人机模式可选择执黑或执白。",
+            ),
+            category = GameCategory.STRATEGY,
+        ),
+        GameInfo(
+            id = GameId.SIMON,
+            name = "西蒙说",
+            tagline = "记住颜色顺序，复现节拍",
+            rules = listOf(
+                "屏幕上会依次亮起四种颜色，记住它们的顺序。",
+                "轮到你时，按相同顺序点击颜色块；每过一关会追加一个新颜色。",
+                "点错颜色即结束；连续复现的关卡越多，得分越高。",
+                "音效与颜色会同时提示，建议打开声音游玩。",
+            ),
+            category = GameCategory.CASUAL,
+        ),
+        GameInfo(
             id = GameId.FIFTEEN_PUZZLE,
             name = "数字华容道",
             tagline = "滑动数字，按序复原",

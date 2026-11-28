@@ -30,6 +30,9 @@ import com.playbox.app.games.gomoku.GomokuRouteScreen
 import com.playbox.app.games.memory.MemoryRouteScreen
 import com.playbox.app.games.minesweeper.MinesweeperRouteScreen
 import com.playbox.app.games.tictactoe.TicTacToeRouteScreen
+import com.playbox.app.games.connectfour.ConnectFourRouteScreen
+import com.playbox.app.games.reversi.ReversiRouteScreen
+import com.playbox.app.games.simon.SimonRouteScreen
 import com.playbox.app.games.fifteenpuzzle.FifteenPuzzleRouteScreen
 import com.playbox.app.games.reaction.ReactionRouteScreen
 import com.playbox.app.games.sudoku.SudokuRouteScreen
@@ -114,6 +117,21 @@ fun GameHostScreen(
         )
 
         GameId.TIC_TAC_TOE -> TicTacToeRouteScreen(
+            container = container,
+            onExit = onExit,
+        )
+
+        GameId.CONNECT_FOUR -> ConnectFourRouteScreen(
+            container = container,
+            onExit = onExit,
+        )
+
+        GameId.REVERSI -> ReversiRouteScreen(
+            container = container,
+            onExit = onExit,
+        )
+
+        GameId.SIMON -> SimonRouteScreen(
             container = container,
             onExit = onExit,
         )

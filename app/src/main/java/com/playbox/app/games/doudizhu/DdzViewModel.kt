@@ -78,7 +78,7 @@ class DdzViewModel(
             _uiState.update { it.copy(message = "这手牌不符合规则或压不过上家") }
             return
         }
-        FeedbackController.drop()
+        FeedbackController.card()
         syncState(clearSelection = true)
         if (_uiState.value.isGameOver) finishGame() else scheduleAiTurns()
     }
@@ -163,7 +163,7 @@ class DdzViewModel(
                 } else if (!engine.pass()) {
                     break
                 }
-                FeedbackController.drop()
+                FeedbackController.card()
                 syncState(clearSelection = true)
                 _uiState.update { it.copy(isAiThinking = false) }
                 if (engine.phase == DdzPhase.FINISHED) {

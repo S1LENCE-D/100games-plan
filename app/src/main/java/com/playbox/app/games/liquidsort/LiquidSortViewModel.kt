@@ -83,7 +83,7 @@ class LiquidSortViewModel(
             return
         }
         if (engine.pour(selected, index)) {
-            FeedbackController.drop()
+            FeedbackController.pour()
             val solved = engine.isSolved()
             _uiState.update {
                 it.copy(

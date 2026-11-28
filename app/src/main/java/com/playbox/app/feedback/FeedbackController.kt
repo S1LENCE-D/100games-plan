@@ -15,7 +15,8 @@ import com.playbox.app.R
  * 全局游戏反馈：短音效与触感都由这里统一调度。
  * 设置中的“音效/震动反馈”会在 MainActivity 收集设置后同步到这里。
  *
- * SoundPool 只加载小体积 WAV，不占用 MediaPlayer 解码线程；
+ * SoundPool 只加载短 WAV，不占用 MediaPlayer 解码线程；
+ * 音色统一为 44.1kHz / 16-bit，峰值约 -3dB，避免不同游戏音量忽大忽小。
  * 震动优先使用系统预定义效果，低版本 Android 回退到短 one-shot。
  */
 object FeedbackController {
@@ -31,11 +32,17 @@ object FeedbackController {
         DROP(R.raw.feedback_drop, 0.62f),
         CLEAR(R.raw.feedback_clear, 0.70f),
         EAT(R.raw.feedback_eat, 0.58f),
+        CARD(R.raw.feedback_card, 0.55f),
+        POUR(R.raw.feedback_pour, 0.60f),
         WIN(R.raw.feedback_win, 0.68f),
         GAME_OVER(R.raw.feedback_game_over, 0.60f),
         ERROR(R.raw.feedback_error, 0.42f),
         CALIBRATION(R.raw.feedback_calibration, 0.34f),
         CALIBRATION_ACCENT(R.raw.feedback_calibration_accent, 0.48f),
+        SIMON_GREEN(R.raw.feedback_simon_green, 0.50f),
+        SIMON_RED(R.raw.feedback_simon_red, 0.50f),
+        SIMON_YELLOW(R.raw.feedback_simon_yellow, 0.50f),
+        SIMON_BLUE(R.raw.feedback_simon_blue, 0.50f),
     }
 
     enum class HapticCue {
@@ -46,6 +53,8 @@ object FeedbackController {
         DROP,
         CLEAR,
         EAT,
+        CARD,
+        POUR,
         WIN,
         GAME_OVER,
         ERROR,
@@ -67,7 +76,7 @@ object FeedbackController {
 
         soundPool = runCatching {
             SoundPool.Builder()
-                .setMaxStreams(4)
+                .setMaxStreams(6)
                 .setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_GAME)
@@ -98,11 +107,18 @@ object FeedbackController {
     fun drop() = emit(SoundCue.DROP, HapticCue.DROP)
     fun clear() = emit(SoundCue.CLEAR, HapticCue.CLEAR)
     fun eat() = emit(SoundCue.EAT, HapticCue.EAT)
+    fun card() = emit(SoundCue.CARD, HapticCue.CARD)
+    fun pour() = emit(SoundCue.POUR, HapticCue.POUR)
     fun win() = emit(SoundCue.WIN, HapticCue.WIN)
     fun gameOver() = emit(SoundCue.GAME_OVER, HapticCue.GAME_OVER)
     fun error() = emit(SoundCue.ERROR, HapticCue.ERROR)
     fun calibrationBeat() = emit(SoundCue.CALIBRATION, HapticCue.TAP)
     fun calibrationAccent() = emit(SoundCue.CALIBRATION_ACCENT, HapticCue.MOVE)
+
+    fun simonGreen() = emit(SoundCue.SIMON_GREEN, HapticCue.TAP)
+    fun simonRed() = emit(SoundCue.SIMON_RED, HapticCue.TAP)
+    fun simonYellow() = emit(SoundCue.SIMON_YELLOW, HapticCue.TAP)
+    fun simonBlue() = emit(SoundCue.SIMON_BLUE, HapticCue.TAP)
 
     private fun emit(sound: SoundCue, haptic: HapticCue) {
         if (soundEnabled) playSound(sound)
@@ -132,6 +148,8 @@ object FeedbackController {
                 HapticCue.DROP -> predefinedOrOneShot(device, VibrationEffect.EFFECT_HEAVY_CLICK, 36L)
                 HapticCue.CLEAR -> waveform(device, longArrayOf(0L, 14L, 28L, 18L))
                 HapticCue.EAT -> predefinedOrOneShot(device, VibrationEffect.EFFECT_CLICK, 20L)
+                HapticCue.CARD -> predefinedOrOneShot(device, VibrationEffect.EFFECT_TICK, 10L)
+                HapticCue.POUR -> waveform(device, longArrayOf(0L, 10L, 18L, 12L, 24L, 10L))
                 HapticCue.WIN -> waveform(device, longArrayOf(0L, 30L, 40L, 36L, 50L, 54L))
                 HapticCue.GAME_OVER -> waveform(device, longArrayOf(0L, 60L, 55L, 90L))
                 HapticCue.ERROR -> predefinedOrOneShot(device, VibrationEffect.EFFECT_DOUBLE_CLICK, 38L)
