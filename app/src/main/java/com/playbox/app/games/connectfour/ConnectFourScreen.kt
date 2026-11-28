@@ -38,9 +38,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -361,7 +364,7 @@ private fun ConnectFourBoard(
                 fall.snapTo(0f)
                 fall.animateTo(
                     targetValue = 1f,
-                    animationSpec = tween(durationMillis = 230, easing = FastOutSlowInEasing),
+                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
                 )
                 fallingMove = null
             }
@@ -392,6 +395,55 @@ private fun ConnectFourBoard(
                     )
                     drawCircle(color = Color.Black.copy(alpha = 0.22f), radius = radius, center = center + Offset(0f, radius * 0.08f))
                     drawCircle(color = emptyHole, radius = radius, center = center)
+                }
+            }
+            fallingMove?.let { move ->
+                val player = state.board[move.row * CONNECT_FOUR_COLUMNS + move.column]
+                if (player != 0) {
+                    val x = cellWidth * (move.column + 0.5f)
+                    val endY = cellHeight * (move.row + 0.5f)
+                    val startY = -cellHeight * 0.8f
+                    val y = startY + (endY - startY) * fall.value
+                    val center = Offset(x, y)
+                    val mouthMask = Path().apply {
+                        for (row in 0 until CONNECT_FOUR_ROWS) {
+                            val holeCenter = Offset(x, cellHeight * (row + 0.5f))
+                            addOval(
+                                Rect(
+                                    left = holeCenter.x - radius,
+                                    top = holeCenter.y - radius,
+                                    right = holeCenter.x + radius,
+                                    bottom = holeCenter.y + radius,
+                                ),
+                            )
+                        }
+                    }
+                    clipPath(mouthMask) {
+                        drawCircle(
+                            color = Color.Black.copy(alpha = 0.22f),
+                            radius = radius,
+                            center = center + Offset(0f, radius * 0.08f),
+                        )
+                        drawCircle(
+                            color = if (player == CONNECT_FOUR_RED) red else yellow,
+                            radius = radius * 0.92f,
+                            center = center,
+                        )
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.2f),
+                            radius = radius * 0.92f,
+                            center = center,
+                            style = Stroke(width = 1.2f),
+                        )
+                    }
+                }
+            }
+            for (row in 0 until CONNECT_FOUR_ROWS) {
+                for (column in 0 until CONNECT_FOUR_COLUMNS) {
+                    val center = Offset(
+                        x = cellWidth * (column + 0.5f),
+                        y = cellHeight * (row + 0.5f),
+                    )
                     val cellIndex = row * CONNECT_FOUR_COLUMNS + column
                     val animatingThisCell = fallingMove?.let {
                         it.row * CONNECT_FOUR_COLUMNS + it.column == cellIndex
@@ -429,32 +481,6 @@ private fun ConnectFourBoard(
                             x = cellWidth * (last.column + 0.5f),
                             y = cellHeight * (last.row + 0.5f),
                         ),
-                    )
-                }
-            }
-            fallingMove?.let { move ->
-                val player = state.board[move.row * CONNECT_FOUR_COLUMNS + move.column]
-                if (player != 0) {
-                    val x = cellWidth * (move.column + 0.5f)
-                    val endY = cellHeight * (move.row + 0.5f)
-                    val startY = -cellHeight * 0.8f
-                    val y = startY + (endY - startY) * fall.value
-                    val center = Offset(x, y)
-                    drawCircle(
-                        color = Color.Black.copy(alpha = 0.22f),
-                        radius = radius,
-                        center = center + Offset(0f, radius * 0.08f),
-                    )
-                    drawCircle(
-                        color = if (player == CONNECT_FOUR_RED) red else yellow,
-                        radius = radius * 0.92f,
-                        center = center,
-                    )
-                    drawCircle(
-                        color = Color.White.copy(alpha = 0.2f),
-                        radius = radius * 0.92f,
-                        center = center,
-                        style = Stroke(width = 1.2f),
                     )
                 }
             }

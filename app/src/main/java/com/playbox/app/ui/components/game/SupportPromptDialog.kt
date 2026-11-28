@@ -25,12 +25,14 @@ import androidx.compose.ui.window.DialogProperties
 
 /**
  * 游戏时长达到阈值后、退出游戏时显示的自愿支持提示。
- * “继续游戏”只关闭弹窗；“暂不并退出”和“去支持”都会离开当前对局。
+ * “下次一定”退出本局并在 7 天内不再提示；“我已支持过”永久关闭提示。
+ * “继续游戏”只关闭弹窗。
  */
 @Composable
 fun SupportPromptDialog(
     onSupport: () -> Unit,
-    onDeclineAndExit: () -> Unit,
+    onNotNow: () -> Unit,
+    onAlreadySupported: () -> Unit,
     onContinuePlaying: () -> Unit,
 ) {
     Dialog(
@@ -79,10 +81,16 @@ fun SupportPromptDialog(
                         Text("去支持作者")
                     }
                     TextButton(
-                        onClick = onDeclineAndExit,
+                        onClick = onNotNow,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("暂不，退出游戏")
+                        Text("下次一定")
+                    }
+                    TextButton(
+                        onClick = onAlreadySupported,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("我已支持过")
                     }
                     TextButton(
                         onClick = onContinuePlaying,
@@ -90,6 +98,12 @@ fun SupportPromptDialog(
                     ) {
                         Text("继续游戏")
                     }
+                    Text(
+                        text = "下次一定：退出本局，7 天内不再提醒。\n我已支持过：永久关闭提醒。",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }

@@ -3,6 +3,7 @@ package com.playbox.app.data.repository
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.playbox.app.data.local.appPreferences
@@ -51,6 +52,8 @@ class PreferencesSettingsRepository(
                 nearbyRoomName = preferences[NEARBY_ROOM_NAME_KEY]
                     ?.takeIf { it.isNotBlank() }
                     ?: "我的房间",
+                supportPromptLastShownAt = preferences[SUPPORT_PROMPT_LAST_SHOWN_AT_KEY] ?: 0L,
+                supportPromptDisabled = preferences[SUPPORT_PROMPT_DISABLED_KEY] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -127,6 +130,18 @@ class PreferencesSettingsRepository(
         }
     }
 
+    override suspend fun setSupportPromptLastShownAt(epochMillis: Long) {
+        dataStore.edit { preferences ->
+            preferences[SUPPORT_PROMPT_LAST_SHOWN_AT_KEY] = epochMillis
+        }
+    }
+
+    override suspend fun setSupportPromptDisabled(disabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[SUPPORT_PROMPT_DISABLED_KEY] = disabled
+        }
+    }
+
     private companion object {
         val THEME_MODE_KEY = stringPreferencesKey("settings_theme_mode")
         val DYNAMIC_COLOR_ENABLED_KEY = booleanPreferencesKey("settings_dynamic_color_enabled")
@@ -140,5 +155,7 @@ class PreferencesSettingsRepository(
         val REACTION_LATENCY_OFFSET_KEY = intPreferencesKey("settings_reaction_latency_offset_ms")
         val REACTION_CALIBRATION_SAVED_KEY = booleanPreferencesKey("settings_reaction_calibration_saved")
         val NEARBY_ROOM_NAME_KEY = stringPreferencesKey("settings_nearby_room_name")
+        val SUPPORT_PROMPT_LAST_SHOWN_AT_KEY = longPreferencesKey("settings_support_prompt_last_shown_at")
+        val SUPPORT_PROMPT_DISABLED_KEY = booleanPreferencesKey("settings_support_prompt_disabled")
     }
 }

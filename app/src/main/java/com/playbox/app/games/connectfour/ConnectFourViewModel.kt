@@ -199,7 +199,7 @@ class ConnectFourViewModel(
         aiJob?.cancel()
         _uiState.update { it.copy(isAiThinking = true) }
         aiJob = viewModelScope.launch {
-            delay(280)
+            delay(460)
             if (_uiState.value.currentPlayer == _uiState.value.humanPlayer) {
                 _uiState.update { it.copy(isAiThinking = false) }
                 return@launch

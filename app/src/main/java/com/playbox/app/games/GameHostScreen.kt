@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -47,6 +49,9 @@ import com.playbox.app.games.snake.SnakeRouteScreen
 import com.playbox.app.games.tetris.TetrisRouteScreen
 import com.playbox.app.ui.components.EmptyState
 import com.playbox.app.ui.components.game.SupportPromptDialog
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,16 +94,45 @@ fun GameHostScreen(
         return
     }
 
+    val scope = rememberCoroutineScope()
     var sessionStart by rememberSaveable(gameSlug) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     var supportPromptShown by rememberSaveable(gameSlug) { mutableStateOf(false) }
+    var supportPromptChecking by remember { mutableStateOf(false) }
     var showSupportPrompt by rememberSaveable(gameSlug) { mutableStateOf(false) }
     val requestExit: () -> Unit = {
-        val playedMillis = SystemClock.elapsedRealtime() - sessionStart
-        if (shouldShowSupportPrompt(playedMillis, supportPromptShown)) {
-            supportPromptShown = true
-            showSupportPrompt = true
-        } else {
-            onExit()
+        if (!supportPromptChecking) {
+            val playedMillis = SystemClock.elapsedRealtime() - sessionStart
+            if (!shouldShowSupportPrompt(playedMillis, supportPromptShown)) {
+                onExit()
+            } else {
+                supportPromptChecking = true
+                scope.launch {
+                    val shouldShow = try {
+                        val settings = container.settingsRepository.settings.first()
+                        val now = System.currentTimeMillis()
+                        if (
+                            settings.supportPromptDisabled ||
+                            !isSupportPromptCooldownElapsed(now, settings.supportPromptLastShownAt)
+                        ) {
+                            false
+                        } else {
+                            container.settingsRepository.setSupportPromptLastShownAt(now)
+                            true
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        false
+                    }
+                    supportPromptChecking = false
+                    if (shouldShow) {
+                        supportPromptShown = true
+                        showSupportPrompt = true
+                    } else {
+                        onExit()
+                    }
+                }
+            }
         }
     }
 
@@ -223,9 +257,19 @@ fun GameHostScreen(
                     showSupportPrompt = false
                     onSupport()
                 },
-                onDeclineAndExit = {
+                onNotNow = {
                     showSupportPrompt = false
                     onExit()
+                },
+                onAlreadySupported = {
+                    showSupportPrompt = false
+                    supportPromptChecking = true
+                    scope.launch {
+                        runCatching {
+                            container.settingsRepository.setSupportPromptDisabled(true)
+                        }
+                        onExit()
+                    }
                 },
                 onContinuePlaying = { showSupportPrompt = false },
             )

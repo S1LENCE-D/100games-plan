@@ -32,4 +32,8 @@ interface SettingsRepository {
     suspend fun setReactionLatencyCalibration(offsetMs: Int, saved: Boolean)
 
     suspend fun setNearbyRoomName(name: String)
+
+    suspend fun setSupportPromptLastShownAt(epochMillis: Long)
+
+    suspend fun setSupportPromptDisabled(disabled: Boolean)
 }

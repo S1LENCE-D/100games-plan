@@ -47,4 +47,6 @@ data class AppSettings(
     val reactionLatencyOffsetMs: Int = 0,
     val reactionCalibrationSaved: Boolean = false,
     val nearbyRoomName: String = "我的房间",
+    val supportPromptLastShownAt: Long = 0L,
+    val supportPromptDisabled: Boolean = false,
 )

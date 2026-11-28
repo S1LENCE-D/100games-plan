@@ -19,4 +19,26 @@ class GameSupportPromptTest {
     fun `prompts only once per session`() {
         assertFalse(shouldShowSupportPrompt(SUPPORT_PROMPT_AFTER_MILLIS * 2, alreadyShown = true))
     }
+
+    @Test
+    fun `allows prompt when never shown`() {
+        assertTrue(isSupportPromptCooldownElapsed(nowMillis = 1_000L, lastShownAtMillis = 0L))
+    }
+
+    @Test
+    fun `blocks prompt during the weekly cooldown`() {
+        val now = 10L * 24 * 60 * 60 * 1000
+        assertFalse(isSupportPromptCooldownElapsed(now, now - 24L * 60 * 60 * 1000))
+    }
+
+    @Test
+    fun `allows next prompt after seven days`() {
+        val now = 20L * 24 * 60 * 60 * 1000
+        assertTrue(isSupportPromptCooldownElapsed(now, now - SUPPORT_PROMPT_COOLDOWN_MILLIS))
+    }
+
+    @Test
+    fun `blocks prompt when clock moved backwards`() {
+        assertFalse(isSupportPromptCooldownElapsed(nowMillis = 1_000L, lastShownAtMillis = 2_000L))
+    }
 }
