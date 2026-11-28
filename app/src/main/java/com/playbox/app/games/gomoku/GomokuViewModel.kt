@@ -85,7 +85,7 @@ class GomokuViewModel(
         if (!state.hasStarted || state.isGameOver || state.showResult || state.isAiThinking) return
         if (state.mode == GomokuMode.AI && state.currentPlayer != state.humanColor) return
         if (!engine.place(row, column)) return
-        FeedbackController.drop()
+        FeedbackController.stonePlace()
         syncState()
         val after = _uiState.value
         if (after.isGameOver) {
@@ -208,7 +208,7 @@ class GomokuViewModel(
                 return@launch
             }
             engine.aiMove()
-            FeedbackController.drop()
+            FeedbackController.stonePlace()
             _uiState.update { it.copy(isAiThinking = false) }
             syncState()
             if (_uiState.value.isGameOver) finishGame()

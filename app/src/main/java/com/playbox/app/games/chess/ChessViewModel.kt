@@ -254,9 +254,13 @@ class ChessViewModel(
         _uiState.update { it.copy(selected = null, legalTargets = emptyList()) }
     }
 
+    private fun isCaptureMove(move: ChessMove): Boolean =
+        move.isEnPassant || engine.pieceAt(move.to.row, move.to.column) != null
+
     private fun playMove(move: ChessMove) {
+        val isCapture = isCaptureMove(move)
         if (!engine.makeMove(move)) return
-        FeedbackController.drop()
+        if (isCapture) FeedbackController.chessCapture() else FeedbackController.chessMove()
         _uiState.update {
             it.copy(
                 pendingPromotion = emptyList(),
@@ -291,8 +295,9 @@ class ChessViewModel(
                 _uiState.update { it.copy(isAiThinking = false) }
                 return@launch
             }
+            val isCapture = move?.let(::isCaptureMove) == true
             if (move != null && engine.makeMove(move)) {
-                FeedbackController.drop()
+                if (isCapture) FeedbackController.chessCapture() else FeedbackController.chessMove()
                 syncState()
             }
             _uiState.update { it.copy(isAiThinking = false) }

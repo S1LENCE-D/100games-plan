@@ -232,9 +232,13 @@ class XiangqiViewModel(
         _uiState.update { it.copy(selected = null, legalTargets = emptyList()) }
     }
 
+    private fun isCaptureMove(move: XiangqiMove): Boolean =
+        engine.pieceAt(move.to.row, move.to.column) != null
+
     private fun playMove(move: XiangqiMove) {
+        val isCapture = isCaptureMove(move)
         if (!engine.makeMove(move)) return
-        FeedbackController.drop()
+        if (isCapture) FeedbackController.chessCapture() else FeedbackController.chessMove()
         syncState()
         val state = _uiState.value
         if (state.isGameOver) {
@@ -262,8 +266,9 @@ class XiangqiViewModel(
                 _uiState.update { it.copy(isAiThinking = false) }
                 return@launch
             }
+            val isCapture = move?.let(::isCaptureMove) == true
             if (move != null && engine.makeMove(move)) {
-                FeedbackController.drop()
+                if (isCapture) FeedbackController.chessCapture() else FeedbackController.chessMove()
                 syncState()
             }
             _uiState.update { it.copy(isAiThinking = false) }

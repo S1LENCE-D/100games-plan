@@ -89,7 +89,7 @@ class ReversiViewModel(
         if (state.mode == ReversiMode.AI && state.currentPlayer != state.humanColor) return
         if (!engine.canPlay(index)) return
         engine.play(index)
-        FeedbackController.tap()
+        FeedbackController.discDrop()
         syncState()
         val after = _uiState.value
         if (after.gameOver) {
@@ -205,7 +205,7 @@ class ReversiViewModel(
                     continue
                 }
                 engine.play(move)
-                FeedbackController.tap()
+                FeedbackController.discDrop()
             }
             _uiState.update { it.copy(isAiThinking = false) }
             syncState()

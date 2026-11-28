@@ -54,7 +54,7 @@ class TicTacToeViewModel(
         val state = _uiState.value
         if (!state.hasStarted || state.isAiThinking || state.isGameOver || state.showResult) return
         if (!engine.playPlayer(index)) return
-        FeedbackController.tap()
+        FeedbackController.stonePlace()
         syncState()
         if (engine.isGameOver) {
             finishRound()
@@ -64,6 +64,7 @@ class TicTacToeViewModel(
         aiJob = viewModelScope.launch {
             delay(280L)
             engine.playAi()
+            FeedbackController.stonePlace()
             syncState()
             if (engine.isGameOver) finishRound()
         }

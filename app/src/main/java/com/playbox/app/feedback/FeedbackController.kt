@@ -33,6 +33,10 @@ object FeedbackController {
         CLEAR(R.raw.feedback_clear, 0.70f),
         EAT(R.raw.feedback_eat, 0.58f),
         CARD(R.raw.feedback_card, 0.55f),
+        CHESS_MOVE(R.raw.feedback_chess_move, 0.55f),
+        CHESS_CAPTURE(R.raw.feedback_chess_capture, 0.62f),
+        STONE_PLACE(R.raw.feedback_stone_place, 0.58f),
+        DISC_DROP(R.raw.feedback_disc_drop, 0.60f),
         POUR(R.raw.feedback_pour, 0.60f),
         WIN(R.raw.feedback_win, 0.68f),
         GAME_OVER(R.raw.feedback_game_over, 0.60f),
@@ -108,6 +112,10 @@ object FeedbackController {
     fun clear() = emit(SoundCue.CLEAR, HapticCue.CLEAR)
     fun eat() = emit(SoundCue.EAT, HapticCue.EAT)
     fun card() = emit(SoundCue.CARD, HapticCue.CARD)
+    fun chessMove() = emit(SoundCue.CHESS_MOVE, HapticCue.MOVE)
+    fun chessCapture() = emit(SoundCue.CHESS_CAPTURE, HapticCue.DROP)
+    fun stonePlace() = emit(SoundCue.STONE_PLACE, HapticCue.TAP)
+    fun discDrop() = emit(SoundCue.DISC_DROP, HapticCue.DROP)
     fun pour() = emit(SoundCue.POUR, HapticCue.POUR)
     fun win() = emit(SoundCue.WIN, HapticCue.WIN)
     fun gameOver() = emit(SoundCue.GAME_OVER, HapticCue.GAME_OVER)

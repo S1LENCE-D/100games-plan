@@ -85,7 +85,7 @@ class ConnectFourViewModel(
         if (!state.hasStarted || state.isGameOver || state.showResult || state.isAiThinking) return
         if (state.mode == ConnectFourMode.AI && state.currentPlayer != state.humanPlayer) return
         if (engine.drop(column) < 0) return
-        FeedbackController.drop()
+        FeedbackController.discDrop()
         syncState()
         val after = _uiState.value
         if (after.isGameOver) {
@@ -207,7 +207,7 @@ class ConnectFourViewModel(
             val column = engine.chooseAiMove()
             if (column != null) {
                 engine.drop(column)
-                FeedbackController.drop()
+                FeedbackController.discDrop()
             }
             _uiState.update { it.copy(isAiThinking = false) }
             syncState()

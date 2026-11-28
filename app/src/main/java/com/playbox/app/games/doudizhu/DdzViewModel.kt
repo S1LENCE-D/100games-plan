@@ -160,10 +160,10 @@ class DdzViewModel(
                 val move = engine.aiMove()
                 if (move != null) {
                     engine.play(move.cards)
+                    FeedbackController.card()
                 } else if (!engine.pass()) {
                     break
                 }
-                FeedbackController.card()
                 syncState(clearSelection = true)
                 _uiState.update { it.copy(isAiThinking = false) }
                 if (engine.phase == DdzPhase.FINISHED) {
