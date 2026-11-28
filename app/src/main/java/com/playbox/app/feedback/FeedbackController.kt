@@ -25,7 +25,7 @@ object FeedbackController {
         @RawRes val rawRes: Int,
         val volume: Float,
     ) {
-        TAP(R.raw.feedback_tap, 0.42f),
+        TAP(R.raw.feedback_tap, 0.34f),
         MOVE(R.raw.feedback_move, 0.55f),
         MERGE(R.raw.feedback_merge, 0.62f),
         ROTATE(R.raw.feedback_rotate, 0.55f),

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,12 +26,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -342,62 +346,85 @@ private fun ConnectFourBoard(
     val red = Color(0xFFE05A62)
     val yellow = Color(0xFFF0C64F)
     val enabled = state.hasStarted && state.humanTurn && !state.isGameOver && !state.isAiThinking && !state.showResult
-    Canvas(
-        modifier = modifier.pointerInput(enabled, state.mode) {
-            detectTapGestures { offset ->
-                if (!enabled) return@detectTapGestures
-                val column = (offset.x / size.width * CONNECT_FOUR_COLUMNS).toInt()
-                    .coerceIn(0, CONNECT_FOUR_COLUMNS - 1)
-                onColumnTap(column)
-            }
-        },
-    ) {
-        drawRoundRect(color = frameColor, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.035f))
-        val cellWidth = size.width / CONNECT_FOUR_COLUMNS
-        val cellHeight = size.height / CONNECT_FOUR_ROWS
-        val radius = min(cellWidth, cellHeight) * 0.37f
-        for (row in 0 until CONNECT_FOUR_ROWS) {
-            for (column in 0 until CONNECT_FOUR_COLUMNS) {
-                val center = Offset(
-                    x = cellWidth * (column + 0.5f),
-                    y = cellHeight * (row + 0.5f),
+    var pressedColumn by remember { mutableIntStateOf(-1) }
+    Box(modifier = modifier) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawRoundRect(color = frameColor, cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.width * 0.035f))
+            val cellWidth = size.width / CONNECT_FOUR_COLUMNS
+            val cellHeight = size.height / CONNECT_FOUR_ROWS
+            val radius = min(cellWidth, cellHeight) * 0.37f
+            if (pressedColumn in 0 until CONNECT_FOUR_COLUMNS) {
+                drawRoundRect(
+                    color = Color.White.copy(alpha = 0.08f),
+                    topLeft = Offset(cellWidth * pressedColumn, 0f),
+                    size = Size(cellWidth, size.height),
                 )
-                drawCircle(color = Color.Black.copy(alpha = 0.22f), radius = radius, center = center + Offset(0f, radius * 0.08f))
-                drawCircle(color = emptyHole, radius = radius, center = center)
-                val player = state.board[row * CONNECT_FOUR_COLUMNS + column]
-                if (player != 0) {
-                    drawCircle(
-                        color = if (player == CONNECT_FOUR_RED) red else yellow,
-                        radius = radius * 0.92f,
-                        center = center,
+            }
+            for (row in 0 until CONNECT_FOUR_ROWS) {
+                for (column in 0 until CONNECT_FOUR_COLUMNS) {
+                    val center = Offset(
+                        x = cellWidth * (column + 0.5f),
+                        y = cellHeight * (row + 0.5f),
                     )
-                    drawCircle(
-                        color = Color.White.copy(alpha = 0.2f),
-                        radius = radius * 0.92f,
-                        center = center,
-                        style = Stroke(width = 1.2f),
-                    )
+                    drawCircle(color = Color.Black.copy(alpha = 0.22f), radius = radius, center = center + Offset(0f, radius * 0.08f))
+                    drawCircle(color = emptyHole, radius = radius, center = center)
+                    val player = state.board[row * CONNECT_FOUR_COLUMNS + column]
+                    if (player != 0) {
+                        drawCircle(
+                            color = if (player == CONNECT_FOUR_RED) red else yellow,
+                            radius = radius * 0.92f,
+                            center = center,
+                        )
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.2f),
+                            radius = radius * 0.92f,
+                            center = center,
+                            style = Stroke(width = 1.2f),
+                        )
+                    }
+                    val cellIndex = row * CONNECT_FOUR_COLUMNS + column
+                    if (cellIndex in state.winningCells) {
+                        drawCircle(
+                            color = scheme.tertiary,
+                            radius = radius * 1.06f,
+                            center = center,
+                            style = Stroke(width = 3f),
+                        )
+                    }
                 }
-                val cellIndex = row * CONNECT_FOUR_COLUMNS + column
-                if (cellIndex in state.winningCells) {
-                    drawCircle(
-                        color = scheme.tertiary,
-                        radius = radius * 1.06f,
-                        center = center,
-                        style = Stroke(width = 3f),
-                    )
-                }
+            }
+            state.lastMove?.let { last ->
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.75f),
+                    radius = radius * 0.18f,
+                    center = Offset(
+                        x = cellWidth * (last.column + 0.5f),
+                        y = cellHeight * (last.row + 0.5f),
+                    ),
+                )
             }
         }
-        state.lastMove?.let { last ->
-            drawCircle(
-                color = Color.White.copy(alpha = 0.75f),
-                radius = radius * 0.18f,
-                center = Offset(
-                    x = cellWidth * (last.column + 0.5f),
-                    y = cellHeight * (last.row + 0.5f),
-                ),
-            )
+        Row(modifier = Modifier.fillMaxSize()) {
+            repeat(CONNECT_FOUR_COLUMNS) { column ->
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .pointerInput(enabled, column) {
+                            detectTapGestures(
+                                onPress = {
+                                    if (!enabled) return@detectTapGestures
+                                    pressedColumn = column
+                                    tryAwaitRelease()
+                                    pressedColumn = -1
+                                },
+                                onTap = {
+                                    if (enabled) onColumnTap(column)
+                                },
+                            )
+                        },
+                )
+            }
         }
     }
 }
