@@ -69,6 +69,18 @@ class KlotskiViewModel(
         _uiState.update { it.copy(selectedId = null, legalDirections = emptySet()) }
     }
 
+    /** 直接滑动某个方块时调用，不要求先点选。 */
+    fun movePiece(id: String, direction: KlotskiDirection) {
+        val state = _uiState.value
+        if (!state.hasStarted || state.showResult || state.isSolved) return
+        if (engine.piece(id) == null) return
+        if (!engine.move(id, direction)) return
+        _uiState.update { it.copy(selectedId = id) }
+        FeedbackController.stonePlace()
+        syncFromEngine()
+        if (engine.isSolved) completeLevel()
+    }
+
     fun move(direction: KlotskiDirection) {
         val state = _uiState.value
         if (!state.hasStarted || state.showResult || state.isSolved) return

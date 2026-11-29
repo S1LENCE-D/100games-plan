@@ -82,8 +82,8 @@ fun KlotskiRouteScreen(
     val statusText = when {
         !state.hasStarted -> "准备开始"
         state.isSolved -> if (state.isLastLevel) "全部关卡完成" else "曹操已从出口脱身"
-        state.selectedId == null -> "点选一个方块，再用方向键移动"
-        else -> "已选中 ${state.selectedName}，移动到空格"
+        state.selectedId == null -> "滑动方块，或点选后用方向键移动"
+        else -> "已选中 ${state.selectedName}，再滑动或点方向键"
     }
 
     GameScaffold(
@@ -256,6 +256,7 @@ private fun KlotskiBoardArea(
                 state = state,
                 onSelect = viewModel::selectPiece,
                 onMove = viewModel::move,
+                onMovePiece = viewModel::movePiece,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -267,6 +268,7 @@ private fun KlotskiBoard(
     state: KlotskiUiState,
     onSelect: (String) -> Unit,
     onMove: (KlotskiDirection) -> Unit,
+    onMovePiece: (String, KlotskiDirection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
@@ -275,15 +277,26 @@ private fun KlotskiBoard(
         modifier = modifier
             .pointerInput(state.levelIndex, state.selectedId) {
                 var total = Offset.Zero
+                var draggedPieceId: String? = null
+                fun pieceAt(point: Offset): String? {
+                    val cellWidth = size.width / KlotskiEngine.KLOTSKI_WIDTH
+                    val cellHeight = size.height / KlotskiEngine.KLOTSKI_HEIGHT
+                    val row = (point.y / cellHeight).toInt().coerceIn(0, KlotskiEngine.KLOTSKI_HEIGHT - 1)
+                    val col = (point.x / cellWidth).toInt().coerceIn(0, KlotskiEngine.KLOTSKI_WIDTH - 1)
+                    return state.pieces.firstOrNull {
+                        row in it.row until it.row + it.height && col in it.col until it.col + it.width
+                    }?.id
+                }
                 detectDragGestures(
-                    onDragStart = { total = Offset.Zero },
+                    onDragStart = { start ->
+                        total = Offset.Zero
+                        draggedPieceId = pieceAt(start)
+                    },
                     onDrag = { change, dragAmount ->
                         change.consume()
                         total += dragAmount
                     },
                     onDragEnd = {
-                        val selectedPiece = state.selectedPiece
-                        if (selectedPiece == null) return@detectDragGestures
                         val threshold = size.width / KlotskiEngine.KLOTSKI_WIDTH * 0.32f
                         if (max(abs(total.x), abs(total.y)) < threshold) return@detectDragGestures
                         val direction = if (abs(total.x) > abs(total.y)) {
@@ -291,7 +304,13 @@ private fun KlotskiBoard(
                         } else {
                             if (total.y > 0) KlotskiDirection.DOWN else KlotskiDirection.UP
                         }
-                        if (direction in state.legalDirections) onMove(direction)
+                        val directId = draggedPieceId
+                        if (directId != null) {
+                            onMovePiece(directId, direction)
+                        } else {
+                            val selectedPiece = state.selectedPiece ?: return@detectDragGestures
+                            if (direction in state.legalDirections) onMove(direction)
+                        }
                     },
                 )
             }
@@ -419,7 +438,7 @@ private fun KlotskiControls(
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = if (state.selectedId == null) "先点选一个方块" else "选中：${state.selectedName}",
+            text = if (state.selectedId == null) "滑动方块，或先点选" else "选中：${state.selectedName}",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -478,7 +497,7 @@ private fun KlotskiSidePanel(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = if (state.selectedId == null) "先点选一个方块" else "选中：${state.selectedName}",
+                    text = if (state.selectedId == null) "滑动方块，或先点选" else "选中：${state.selectedName}",
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Spacer(Modifier.height(8.dp))
