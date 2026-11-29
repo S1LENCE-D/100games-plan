@@ -231,31 +231,6 @@ private fun DrawScope.drawUnifiedGlyph(
             drawCircle(color = ink.copy(alpha = 0.75f), radius = unit * 3.2f, center = p(15.5f, 15.5f))
         }
 
-        GameId.SOKOBAN -> {
-            drawRoundRect(
-                color = ink.copy(alpha = 0.86f),
-                topLeft = p(5f, 5f),
-                size = Size(14f * unit, 14f * unit),
-                cornerRadius = CornerRadius(unit * 1.4f, unit * 1.4f),
-                style = Stroke(width = stroke * 1.3f),
-            )
-            drawLine(
-                color = ink.copy(alpha = 0.7f),
-                start = p(8f, 12f),
-                end = p(16f, 12f),
-                strokeWidth = stroke,
-                cap = StrokeCap.Round,
-            )
-            drawLine(
-                color = ink.copy(alpha = 0.7f),
-                start = p(12f, 8f),
-                end = p(12f, 16f),
-                strokeWidth = stroke,
-                cap = StrokeCap.Round,
-            )
-            drawCircle(color = ink.copy(alpha = 0.34f), radius = unit * 2.1f, center = p(12f, 12f))
-        }
-
         GameId.KLOTSKI -> {
             block(4f, 3f, 7f, 10f, 0.82f)
             block(13f, 3f, 7f, 7f, 0.46f)

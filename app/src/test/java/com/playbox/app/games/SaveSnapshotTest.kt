@@ -12,11 +12,6 @@ import com.playbox.app.games.chess.ChessSquare
 import com.playbox.app.games.gomoku.GomokuEngine
 import com.playbox.app.games.klotski.KlotskiEngine
 import com.playbox.app.games.klotski.KlotskiSnapshot
-import com.playbox.app.games.sokoban.SOKOBAN_LEVELS
-import com.playbox.app.games.sokoban.SokobanDirection
-import com.playbox.app.games.sokoban.SokobanEngine
-import com.playbox.app.games.sokoban.SokobanMoveResult
-import com.playbox.app.games.sokoban.SokobanSnapshot
 import com.playbox.app.games.gomoku.GomokuSnapshot
 import com.playbox.app.games.sudoku.SudokuEngine
 import com.playbox.app.games.sudoku.SudokuSnapshot
@@ -98,23 +93,6 @@ class SaveSnapshotTest {
             json.decodeFromString<SudokuSnapshot>(json.encodeToString(engine.snapshot())),
         )
         assertEquals(engine.currentCells, restored.currentCells)
-    }
-
-    @Test
-    fun `sokoban snapshot restores the player boxes and move count`() {
-        val engine = SokobanEngine(SOKOBAN_LEVELS.first())
-        val moved = SokobanDirection.entries.any { direction ->
-            val result = engine.move(direction)
-            result == SokobanMoveResult.WALK || result == SokobanMoveResult.PUSH
-        }
-        assertTrue(moved)
-        val restored = SokobanEngine.restore(
-            json.decodeFromString<SokobanSnapshot>(json.encodeToString(engine.snapshot())),
-        )
-        assertNotNull(restored)
-        assertEquals(engine.player, restored!!.player)
-        assertEquals(engine.boxPositions, restored.boxPositions)
-        assertEquals(engine.moveCount, restored.moveCount)
     }
 
     @Test

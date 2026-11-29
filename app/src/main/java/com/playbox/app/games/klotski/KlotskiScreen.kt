@@ -174,7 +174,7 @@ fun KlotskiRouteScreen(
             showTutorial = tutorialSeen != true,
         ) {
             Text(
-                text = "点选方块，再点方向键或相邻空格；方块只能滑进空位。",
+                text = "滑动木块，或点选后用方向键移动；方块只能滑进空位。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -185,7 +185,7 @@ fun KlotskiRouteScreen(
     if (showHelp) {
         GameReadyOverlay(
             title = "玩法说明",
-            description = "华容道 · 第 ${state.levelNumber} 关\n\n1. 点选方块，再滑动或使用方向键。\n2. 方块只能沿空格移动，不能重叠。\n3. 把 2×2 的曹操移到底部中央出口。\n4. 可撤回一步或重开本关。",
+            description = "华容道 · 第 ${state.levelNumber} 关\n\n1. 直接滑动木块，或点选后使用方向键。\n2. 方块只能沿空格移动，不能重叠。\n3. 把 2×2 的曹操移到底部中央出口。\n4. 可撤回一步或重开本关。",
             onStart = { showHelp = false },
             onDismissRequest = { showHelp = false },
             startLabel = "知道了",
@@ -438,7 +438,7 @@ private fun KlotskiControls(
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = if (state.selectedId == null) "滑动方块，或先点选" else "选中：${state.selectedName}",
+            text = if (state.selectedId == null) "滑动任意木块，或先点选" else "选中：${state.selectedName}",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -497,7 +497,7 @@ private fun KlotskiSidePanel(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = if (state.selectedId == null) "滑动方块，或先点选" else "选中：${state.selectedName}",
+                    text = if (state.selectedId == null) "滑动任意木块，或先点选" else "选中：${state.selectedName}",
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Spacer(Modifier.height(8.dp))

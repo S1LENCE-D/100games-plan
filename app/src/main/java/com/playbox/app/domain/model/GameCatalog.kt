@@ -236,23 +236,11 @@ object GameCatalog {
             category = GameCategory.PUZZLE,
         ),
         GameInfo(
-            id = GameId.SOKOBAN,
-            name = "推箱子",
-            tagline = "推动木箱，送进目标点",
-            rules = listOf(
-                "使用方向键或滑动屏幕移动搬运工，每次只能推动一个箱子。",
-                "箱子只能被推动，不能被拉回；推到墙角或两个箱子相邻时可能卡死。",
-                "把所有箱子推到目标点上即过关；可以使用撤回或重开。",
-                "支持存档，退出后可继续当前关卡。",
-            ),
-            category = GameCategory.PUZZLE,
-        ),
-        GameInfo(
             id = GameId.KLOTSKI,
             name = "华容道",
             tagline = "挪动木块，帮曹操脱身",
             rules = listOf(
-                "点击木块选中，再用方向按钮或滑动屏幕移动一格。",
+                "直接滑动木块，或点选后用方向键移动一格。",
                 "木块不能重叠，也不能越过其他木块。",
                 "把 2×2 的曹操移到棋盘底部中央出口即获胜。",
                 "步数越少成绩越高；支持撤回、重开与存档。",

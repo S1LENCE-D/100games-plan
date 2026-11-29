@@ -28,7 +28,6 @@ object GameRegistry {
         GameId.UNO,
         GameId.DOUDIZHU,
         GameId.LIQUID_SORT,
-        GameId.SOKOBAN,
         GameId.KLOTSKI,
         GameId.WHACK_A_MOLE,
         GameId.EATCAT,

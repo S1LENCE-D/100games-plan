@@ -43,7 +43,6 @@ import com.playbox.app.games.connectfour.ConnectFourRouteScreen
 import com.playbox.app.games.reversi.ReversiRouteScreen
 import com.playbox.app.games.simon.SimonRouteScreen
 import com.playbox.app.games.klotski.KlotskiRouteScreen
-import com.playbox.app.games.sokoban.SokobanRouteScreen
 import com.playbox.app.games.whackamole.WhackAMoleRouteScreen
 import com.playbox.app.games.fifteenpuzzle.FifteenPuzzleRouteScreen
 import com.playbox.app.games.reaction.ReactionRouteScreen
@@ -192,10 +191,6 @@ fun GameHostScreen(
             )
 
             GameId.SIMON -> SimonRouteScreen(
-                container = container,
-                onExit = requestExit,
-            )
-            GameId.SOKOBAN -> SokobanRouteScreen(
                 container = container,
                 onExit = requestExit,
             )

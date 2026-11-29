@@ -26,7 +26,6 @@ enum class GameId(val slug: String) {
     UNO("uno"),
     DOUDIZHU("doudizhu"),
     LIQUID_SORT("liquid_sort"),
-    SOKOBAN("sokoban"),
     KLOTSKI("klotski"),
     WHACK_A_MOLE("whack_a_mole"),
     EATCAT("eatcat"),
