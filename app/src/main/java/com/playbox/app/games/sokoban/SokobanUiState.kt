@@ -20,12 +20,16 @@ data class SokobanUiState(
     val lastLevelScore: Int = 0,
     val boxesOnTargets: Int = 0,
     val isSolved: Boolean = false,
-    val isLastLevel: Boolean = false,
     val hasStarted: Boolean = false,
     val showResult: Boolean = false,
     val showSaveChoice: Boolean = false,
     val isNewRecord: Boolean = false,
 ) {
-    val levelLabel: String get() = "第 ${levelIndex + 1} / ${SokobanGenerator.LEVEL_COUNT} 关"
+    val isFinalCampaignLevel: Boolean get() = levelIndex == SokobanCampaign.LEVEL_COUNT - 1
+    val levelLabel: String get() = if (levelIndex < SokobanCampaign.LEVEL_COUNT) {
+        "第 ${levelIndex + 1} / ${SokobanCampaign.LEVEL_COUNT} 关"
+    } else {
+        "自动 ${levelIndex + 1} 关"
+    }
     val progressLabel: String get() = "$boxesOnTargets / ${targets.size} 箱"
 }

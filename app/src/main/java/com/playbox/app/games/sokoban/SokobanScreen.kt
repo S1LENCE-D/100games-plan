@@ -74,7 +74,7 @@ fun SokobanRouteScreen(
 
     val statusText = when {
         !state.hasStarted -> "准备开始"
-        state.isSolved -> if (state.isLastLevel) "全部关卡完成" else "过关！"
+        state.isSolved -> if (state.isFinalCampaignLevel) "主线完成 · 可继续挑战" else "过关！"
         else -> "把 ${state.targets.size} 个箱子推到目标点"
     }
 
@@ -196,19 +196,21 @@ fun SokobanRouteScreen(
             score = state.totalScore,
             bestScore = bestScore,
             isNewRecord = state.isNewRecord,
-            onReplay = {
-                if (state.isLastLevel) viewModel.startGame() else viewModel.restartLevel()
-            },
+            onReplay = viewModel::restartLevel,
             onExit = onExit,
             scoreLabel = "累计得分",
             details = listOf(
-                if (state.isLastLevel) "全部关卡完成" else "第 ${state.levelIndex + 1} 关完成",
+                if (state.isFinalCampaignLevel) {
+                    "12 关主线完成，接下来是自动生成关卡"
+                } else {
+                    "第 ${state.levelIndex + 1} 关完成"
+                },
                 "本关得分 ${state.lastLevelScore}",
                 "步数 ${state.moves} · 推动 ${state.pushes} 次",
             ),
-            extraActionLabel = if (!state.isLastLevel) "下一关" else null,
-            onExtraAction = if (!state.isLastLevel) viewModel::nextLevel else null,
-            replayLabel = if (state.isLastLevel) "从头再来" else "重玩本关",
+            extraActionLabel = if (state.isFinalCampaignLevel) "进入无尽" else "下一关",
+            onExtraAction = viewModel::nextLevel,
+            replayLabel = "重玩本关",
         )
     }
 

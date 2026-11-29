@@ -314,9 +314,31 @@ private fun WhackBoard(
         modifier = modifier.pointerInput(state.phase, state.activeHoles) {
             detectTapGestures { offset ->
                 if (state.phase != WhackPhase.RUNNING) return@detectTapGestures
-                val column = (offset.x / (size.width / WHACK_COLUMNS)).toInt()
+                val cellWidth = size.width / WHACK_COLUMNS
+                val cellHeight = size.height / WHACK_ROWS
+                // Give the active mole a circular hit target that reaches into
+                // neighbouring cells; exact cell mapping alone feels too strict.
+                val hitRadius = minOf(cellWidth, cellHeight) * 0.85f
+                val nearestActive = state.activeHoles.minByOrNull { hole ->
+                    val row = hole / WHACK_COLUMNS
+                    val column = hole % WHACK_COLUMNS
+                    val dx = offset.x - (column + 0.5f) * cellWidth
+                    val dy = offset.y - (row + 0.5f) * cellHeight
+                    dx * dx + dy * dy
+                }
+                if (nearestActive != null) {
+                    val row = nearestActive / WHACK_COLUMNS
+                    val column = nearestActive % WHACK_COLUMNS
+                    val dx = offset.x - (column + 0.5f) * cellWidth
+                    val dy = offset.y - (row + 0.5f) * cellHeight
+                    if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+                        onWhack(nearestActive)
+                        return@detectTapGestures
+                    }
+                }
+                val column = (offset.x / cellWidth).toInt()
                     .coerceIn(0, WHACK_COLUMNS - 1)
-                val row = (offset.y / (size.height / WHACK_ROWS)).toInt()
+                val row = (offset.y / cellHeight).toInt()
                     .coerceIn(0, WHACK_ROWS - 1)
                 onWhack(row * WHACK_COLUMNS + column)
             }

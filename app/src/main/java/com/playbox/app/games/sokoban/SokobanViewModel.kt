@@ -29,7 +29,7 @@ class SokobanViewModel(
     statsRepository = statsRepository,
     savedStateHandle = savedStateHandle,
 ) {
-    private var engine = SokobanEngine(SokobanGenerator.generate(0))
+    private var engine = SokobanEngine(SokobanCampaign.levelAt(0))
     private var pendingSave: SokobanSnapshot? = null
     private var finishHandled = false
     private val json = Json { ignoreUnknownKeys = true }
@@ -42,7 +42,7 @@ class SokobanViewModel(
     }
 
     fun startGame() {
-        engine = SokobanEngine(SokobanGenerator.generate(0))
+        engine = SokobanEngine(SokobanCampaign.levelAt(0))
         finishHandled = false
         _uiState.value = SokobanUiState(hasStarted = true).withLevel(engine)
         markGameOpenedOnce()
@@ -102,10 +102,10 @@ class SokobanViewModel(
 
     fun nextLevel() {
         val state = _uiState.value
-        if (!state.isSolved || state.isLastLevel) return
-        val nextIndex = (state.levelIndex + 1).coerceAtMost(SokobanGenerator.LEVEL_COUNT - 1)
+        if (!state.isSolved) return
+        val nextIndex = state.levelIndex + 1
         engine = SokobanEngine(
-            level = SokobanGenerator.generate(nextIndex),
+            level = SokobanCampaign.levelAt(nextIndex),
             levelIndex = nextIndex,
             initialTotalScore = state.totalScore,
         )
@@ -183,7 +183,7 @@ class SokobanViewModel(
         finishHandled = true
         val levelScore = engine.levelScore()
         engine.addLevelScore(levelScore)
-        val last = engine.levelIndex >= SokobanGenerator.LEVEL_COUNT - 1
+        val campaignComplete = engine.levelIndex == SokobanCampaign.LEVEL_COUNT - 1
         val total = engine.score
         _uiState.update {
             it.copy(
@@ -191,12 +191,11 @@ class SokobanViewModel(
                 lastLevelScore = levelScore,
                 boxesOnTargets = engine.boxesOnTargets,
                 isSolved = true,
-                isLastLevel = last,
                 showResult = true,
                 isNewRecord = false,
             )
         }
-        if (last) {
+        if (campaignComplete) {
             viewModelScope.launch {
                 clearPersistentSave()
                 val record = persistFinishedGame(total)
@@ -226,7 +225,6 @@ class SokobanViewModel(
                 totalScore = engine.score,
                 boxesOnTargets = engine.boxesOnTargets,
                 isSolved = engine.isSolved,
-                isLastLevel = engine.levelIndex >= SokobanGenerator.LEVEL_COUNT - 1,
             )
         }
     }
@@ -251,7 +249,6 @@ class SokobanViewModel(
         totalScore = engine.score,
         boxesOnTargets = engine.boxesOnTargets,
         isSolved = engine.isSolved,
-        isLastLevel = engine.levelIndex >= SokobanGenerator.LEVEL_COUNT - 1,
     )
 
     companion object {

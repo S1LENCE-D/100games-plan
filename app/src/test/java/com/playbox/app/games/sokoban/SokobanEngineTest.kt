@@ -109,6 +109,29 @@ class SokobanEngineTest {
     }
 
     @Test
+    fun `campaign levels are curated and start unsolved`() {
+        assertEquals(SokobanCampaign.LEVEL_COUNT, SOKOBAN_CAMPAIGN_LEVELS.size)
+        SOKOBAN_CAMPAIGN_LEVELS.forEach { level ->
+            assertTrue("player missing", level.startPlayer in 0 until level.cellCount)
+            assertTrue("boxes missing", level.startBoxes.isNotEmpty())
+            assertEquals("${level.name} target count", level.startBoxes.size, level.targets.size)
+            assertTrue(
+                "${level.name} starts with a box already on a target",
+                level.startBoxes.none { it in level.targets },
+            )
+        }
+    }
+
+    @Test
+    fun `auto levels continue after the curated campaign`() {
+        val level = SokobanCampaign.levelAt(12, Random(41))
+        assertEquals(11, level.width)
+        assertTrue(level.startBoxes.isNotEmpty())
+        assertTrue(level.startBoxes.none { it in level.targets })
+        assertTrue(level.name.startsWith("自动关卡"))
+    }
+
+    @Test
     fun `generated levels get larger and vary between seeds`() {
         val first = SokobanGenerator.generate(0, kotlin.random.Random(11))
         val second = SokobanGenerator.generate(0, kotlin.random.Random(12))
@@ -126,7 +149,7 @@ class SokobanEngineTest {
 
     @Test
     fun `all generated starts require every box to be moved`() {
-        for (index in 0 until SokobanGenerator.LEVEL_COUNT) {
+        for (index in 0 until SokobanCampaign.LEVEL_COUNT) {
             val level = SokobanGenerator.generate(index, Random(index * 31 + 7))
             assertTrue(
                 "level ${index + 1} starts with a box already on a target",
@@ -138,7 +161,7 @@ class SokobanEngineTest {
     @Test
     fun `generated starts never pre-place a box for random seeds`() {
         repeat(20) { seed ->
-            for (index in 0 until SokobanGenerator.LEVEL_COUNT) {
+            for (index in 0 until SokobanCampaign.LEVEL_COUNT) {
                 val level = SokobanGenerator.generate(index, Random(seed * 131 + index))
                 assertTrue(
                     "seed $seed level ${index + 1} has a box on a target",

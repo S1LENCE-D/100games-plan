@@ -10,31 +10,31 @@ import kotlin.random.Random
  * generated level is solvable by construction.
  */
 object SokobanGenerator {
-    const val LEVEL_COUNT = 12
-
     private data class ReversePull(
         val player: Int,
         val boxFrom: Int,
     )
 
     fun generate(levelIndex: Int, random: Random = Random.Default): SokobanLevel {
-        val index = levelIndex.coerceIn(0, LEVEL_COUNT - 1)
+        val index = levelIndex.coerceAtLeast(0)
         repeat(120) {
             generateOnce(index, random)?.let { return it }
         }
         // A fixed fallback keeps the game playable if a tiny random board is exhausted.
-        return SOKOBAN_LEVELS[index % SOKOBAN_LEVELS.size].copy(name = "随机关卡 ${index + 1}")
+        return SOKOBAN_LEVELS[index % SOKOBAN_LEVELS.size].copy(name = "自动关卡 ${index + 1}")
     }
 
     private fun generateOnce(index: Int, random: Random): SokobanLevel? {
-        val tier = index / 3
+        val tier = (index / 3).coerceAtMost(5)
         val width = 7 + tier
         val height = 7 + tier
         val boxCount = when (tier) {
             0 -> 2
             1 -> 3
             2 -> 3
-            else -> 4
+            3 -> 4
+            4 -> 5
+            else -> 6
         }
         val wallCount = 2 + tier * 3
         val pulls = 14 + tier * 10
@@ -140,7 +140,7 @@ object SokobanGenerator {
 
         if (boxes.any { it in targets }) return null
         return SokobanLevel(
-            name = "随机关卡 ${index + 1}",
+            name = "自动关卡 ${index + 1}",
             width = width,
             height = height,
             walls = walls,
@@ -159,5 +159,18 @@ object SokobanGenerator {
             if (column > 0) add(index - 1)
             if (column < width - 1) add(index + 1)
         }
+    }
+}
+
+/**
+ * 12 关公开领域精选关卡之后，自动生成后续关卡。
+ */
+object SokobanCampaign {
+    const val LEVEL_COUNT = 12
+
+    fun levelAt(levelIndex: Int, random: Random = Random.Default): SokobanLevel {
+        val index = levelIndex.coerceAtLeast(0)
+        return SOKOBAN_CAMPAIGN_LEVELS.getOrNull(index)
+            ?: SokobanGenerator.generate(index, random)
     }
 }
