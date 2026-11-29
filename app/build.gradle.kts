@@ -23,8 +23,8 @@ android {
         applicationId = "com.playbox.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.21.3"
+        versionCode = 17
+        versionName = "1.22"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
