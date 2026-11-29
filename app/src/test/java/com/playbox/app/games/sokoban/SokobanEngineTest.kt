@@ -66,6 +66,29 @@ class SokobanEngineTest {
     }
 
     @Test
+    fun `detects a box stuck in a corner`() {
+        val level = SokobanLevel(
+            name = "corner",
+            width = 5,
+            height = 5,
+            walls = setOf(
+                0, 1, 2, 3, 4,
+                5, 9,
+                10, 14,
+                15, 19,
+                20, 21, 22, 23, 24,
+            ),
+            targets = setOf(18),
+            startPlayer = 6,
+            startBoxes = setOf(7),
+        )
+        val engine = SokobanEngine(level)
+        assertFalse(engine.hasStuckBox)
+        assertEquals(SokobanMoveResult.PUSH, engine.move(SokobanDirection.RIGHT))
+        assertTrue(engine.hasStuckBox)
+    }
+
+    @Test
     fun `restore rejects unknown level`() {
         val bad = SokobanSnapshot(99, 0, listOf(1), 0, 0, 0)
         assertEquals(null, SokobanEngine.restore(bad))

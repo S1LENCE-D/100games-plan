@@ -79,6 +79,25 @@ class SokobanEngine(
     val isSolved: Boolean get() = boxes.isNotEmpty() && boxes.all { it in level.targets }
     val boxesOnTargets: Int get() = boxes.count { it in level.targets }
 
+    /**
+     * 简单的角落死锁检测：未在目标点上的箱子，如果被两面相邻墙夹在角落，就再也推不出来了。
+     * 这不是完整的推箱子死锁判定，但能覆盖最常见、最容易让玩家误以为“本关无解”的情况。
+     */
+    val hasStuckBox: Boolean
+        get() = boxes.any { box ->
+            box !in level.targets && isCorner(box)
+        }
+
+    private fun isCorner(index: Int): Boolean {
+        val row = level.row(index)
+        val column = level.column(index)
+        val up = row == 0 || index - level.width in level.walls
+        val down = row == level.height - 1 || index + level.width in level.walls
+        val left = column == 0 || index - 1 in level.walls
+        val right = column == level.width - 1 || index + 1 in level.walls
+        return (up && left) || (up && right) || (down && left) || (down && right)
+    }
+
     fun move(direction: SokobanDirection): SokobanMoveResult {
         if (isSolved) return SokobanMoveResult.BLOCKED
         val row = level.row(playerIndex) + direction.dy

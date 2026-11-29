@@ -75,6 +75,7 @@ fun SokobanRouteScreen(
     val statusText = when {
         !state.hasStarted -> "准备开始"
         state.isSolved -> if (state.isFinalCampaignLevel) "主线完成 · 可继续挑战" else "过关！"
+        state.hasStuckBox -> "有箱子卡在角落，可撤回或重开本关"
         else -> "把 ${state.targets.size} 个箱子推到目标点"
     }
 

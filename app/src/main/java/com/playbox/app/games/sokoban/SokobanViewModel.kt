@@ -225,6 +225,7 @@ class SokobanViewModel(
                 totalScore = engine.score,
                 boxesOnTargets = engine.boxesOnTargets,
                 isSolved = engine.isSolved,
+                hasStuckBox = engine.hasStuckBox,
             )
         }
     }
@@ -249,6 +250,7 @@ class SokobanViewModel(
         totalScore = engine.score,
         boxesOnTargets = engine.boxesOnTargets,
         isSolved = engine.isSolved,
+        hasStuckBox = engine.hasStuckBox,
     )
 
     companion object {

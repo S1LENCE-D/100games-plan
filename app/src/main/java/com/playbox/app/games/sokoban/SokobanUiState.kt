@@ -20,6 +20,7 @@ data class SokobanUiState(
     val lastLevelScore: Int = 0,
     val boxesOnTargets: Int = 0,
     val isSolved: Boolean = false,
+    val hasStuckBox: Boolean = false,
     val hasStarted: Boolean = false,
     val showResult: Boolean = false,
     val showSaveChoice: Boolean = false,
