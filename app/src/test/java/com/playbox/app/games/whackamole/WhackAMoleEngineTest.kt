@@ -1,6 +1,7 @@
 package com.playbox.app.games.whackamole
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -76,5 +77,15 @@ class WhackAMoleEngineTest {
         val empty = (0 until WHACK_HOLE_COUNT).first { it !in engine.activeHoles }
         engine.whack(empty, at = 510)
         assertEquals(0.5f, engine.accuracy, 0.001f)
+    }
+
+    @Test
+    fun `spawns do not repeat the same hole consecutively`() {
+        val engine = WhackAMoleEngine(Random(7))
+        engine.update(450)
+        val first = engine.activeHoles.single()
+        engine.whack(first, 450)
+        engine.update(1210)
+        assertNotEquals(first, engine.activeHoles.first())
     }
 }

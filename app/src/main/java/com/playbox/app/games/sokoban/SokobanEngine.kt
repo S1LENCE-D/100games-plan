@@ -42,6 +42,13 @@ data class SokobanSnapshot(
     val moves: Int,
     val pushes: Int,
     val totalScore: Int,
+    val levelName: String = "",
+    val width: Int = 0,
+    val height: Int = 0,
+    val walls: List<Int> = emptyList(),
+    val targets: List<Int> = emptyList(),
+    val startPlayer: Int = -1,
+    val startBoxes: List<Int> = emptyList(),
 )
 
 /**
@@ -130,7 +137,8 @@ class SokobanEngine(
     }
 
     fun levelScore(): Int {
-        return (600 - moves * 4 - pushes * 6).coerceAtLeast(120)
+        val base = 300 + level.startBoxes.size * 180 + level.walls.size * 5
+        return (base - moves * 4 - pushes * 6).coerceAtLeast(120)
     }
 
     fun snapshot(): SokobanSnapshot = SokobanSnapshot(
@@ -140,13 +148,34 @@ class SokobanEngine(
         moves = moves,
         pushes = pushes,
         totalScore = totalScore,
+        levelName = level.name,
+        width = level.width,
+        height = level.height,
+        walls = level.walls.sorted(),
+        targets = level.targets.sorted(),
+        startPlayer = level.startPlayer,
+        startBoxes = level.startBoxes.sorted(),
     )
 
     companion object {
         fun restore(snapshot: SokobanSnapshot): SokobanEngine? {
-            val level = SOKOBAN_LEVELS.getOrNull(snapshot.levelIndex) ?: return null
+            val level = if (snapshot.width > 0 && snapshot.height > 0 && snapshot.startPlayer >= 0) {
+                SokobanLevel(
+                    name = snapshot.levelName.ifBlank { "已保存的推箱子关卡" },
+                    width = snapshot.width,
+                    height = snapshot.height,
+                    walls = snapshot.walls.toSet(),
+                    targets = snapshot.targets.toSet(),
+                    startPlayer = snapshot.startPlayer,
+                    startBoxes = snapshot.startBoxes.toSet(),
+                )
+            } else {
+                SOKOBAN_LEVELS.getOrNull(snapshot.levelIndex) ?: return null
+            }
             if (snapshot.player !in 0 until level.cellCount) return null
             if (snapshot.boxes.any { it !in 0 until level.cellCount }) return null
+            if (level.startBoxes.any { it !in 0 until level.cellCount }) return null
+            if (level.targets.isEmpty() || level.startBoxes.isEmpty()) return null
             return SokobanEngine(
                 level = level,
                 levelIndex = snapshot.levelIndex,

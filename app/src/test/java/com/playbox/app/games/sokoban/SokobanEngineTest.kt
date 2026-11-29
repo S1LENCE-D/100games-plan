@@ -2,6 +2,7 @@ package com.playbox.app.games.sokoban
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -104,5 +105,33 @@ class SokobanEngineTest {
             }
         }
         return false
+    }
+
+    @Test
+    fun `generated levels get larger and vary between seeds`() {
+        val first = SokobanGenerator.generate(0, kotlin.random.Random(11))
+        val second = SokobanGenerator.generate(0, kotlin.random.Random(12))
+        val hard = SokobanGenerator.generate(11, kotlin.random.Random(13))
+        assertEquals(7, first.width)
+        assertEquals(10, hard.width)
+        assertEquals(4, hard.targets.size)
+        assertTrue(first.startBoxes.any { it !in first.targets })
+        assertTrue(solve(first))
+        assertNotEquals(
+            first.startBoxes to first.walls,
+            second.startBoxes to second.walls,
+        )
+    }
+
+    @Test
+    fun `generated level snapshot keeps walls targets and reset position`() {
+        val level = SokobanGenerator.generate(4, kotlin.random.Random(21))
+        val engine = SokobanEngine(level, levelIndex = 4)
+        val restored = SokobanEngine.restore(engine.snapshot())
+        assertNotNull(restored)
+        assertEquals(level.walls, restored!!.level.walls)
+        assertEquals(level.targets, restored.level.targets)
+        assertEquals(level.startBoxes, restored.level.startBoxes)
+        assertEquals(level.startPlayer, restored.level.startPlayer)
     }
 }

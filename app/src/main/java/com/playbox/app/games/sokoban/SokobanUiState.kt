@@ -10,6 +10,8 @@ data class SokobanUiState(
     val height: Int = SOKOBAN_LEVELS[0].height,
     val walls: Set<Int> = SOKOBAN_LEVELS[0].walls,
     val targets: Set<Int> = SOKOBAN_LEVELS[0].targets,
+    val startPlayer: Int = SOKOBAN_LEVELS[0].startPlayer,
+    val startBoxes: Set<Int> = SOKOBAN_LEVELS[0].startBoxes,
     val player: Int = SOKOBAN_LEVELS[0].startPlayer,
     val boxes: Set<Int> = SOKOBAN_LEVELS[0].startBoxes,
     val moves: Int = 0,
@@ -24,6 +26,6 @@ data class SokobanUiState(
     val showSaveChoice: Boolean = false,
     val isNewRecord: Boolean = false,
 ) {
-    val levelLabel: String get() = "第 ${levelIndex + 1} / ${SOKOBAN_LEVELS.size} 关"
+    val levelLabel: String get() = "第 ${levelIndex + 1} / ${SokobanGenerator.LEVEL_COUNT} 关"
     val progressLabel: String get() = "$boxesOnTargets / ${targets.size} 箱"
 }

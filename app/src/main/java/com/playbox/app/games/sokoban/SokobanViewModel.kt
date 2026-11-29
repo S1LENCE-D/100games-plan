@@ -29,7 +29,7 @@ class SokobanViewModel(
     statsRepository = statsRepository,
     savedStateHandle = savedStateHandle,
 ) {
-    private var engine = SokobanEngine(SOKOBAN_LEVELS.first())
+    private var engine = SokobanEngine(SokobanGenerator.generate(0))
     private var pendingSave: SokobanSnapshot? = null
     private var finishHandled = false
     private val json = Json { ignoreUnknownKeys = true }
@@ -42,7 +42,7 @@ class SokobanViewModel(
     }
 
     fun startGame() {
-        engine = SokobanEngine(SOKOBAN_LEVELS.first())
+        engine = SokobanEngine(SokobanGenerator.generate(0))
         finishHandled = false
         _uiState.value = SokobanUiState(hasStarted = true).withLevel(engine)
         markGameOpenedOnce()
@@ -79,7 +79,15 @@ class SokobanViewModel(
             state.totalScore
         }
         engine = SokobanEngine(
-            level = SOKOBAN_LEVELS[state.levelIndex],
+            level = SokobanLevel(
+                name = state.levelName,
+                width = state.width,
+                height = state.height,
+                walls = state.walls,
+                targets = state.targets,
+                startPlayer = state.startPlayer,
+                startBoxes = state.startBoxes,
+            ),
             levelIndex = state.levelIndex,
             initialTotalScore = adjustedTotal,
         )
@@ -95,9 +103,9 @@ class SokobanViewModel(
     fun nextLevel() {
         val state = _uiState.value
         if (!state.isSolved || state.isLastLevel) return
-        val nextIndex = (state.levelIndex + 1).coerceAtMost(SOKOBAN_LEVELS.lastIndex)
+        val nextIndex = (state.levelIndex + 1).coerceAtMost(SokobanGenerator.LEVEL_COUNT - 1)
         engine = SokobanEngine(
-            level = SOKOBAN_LEVELS[nextIndex],
+            level = SokobanGenerator.generate(nextIndex),
             levelIndex = nextIndex,
             initialTotalScore = state.totalScore,
         )
@@ -175,7 +183,7 @@ class SokobanViewModel(
         finishHandled = true
         val levelScore = engine.levelScore()
         engine.addLevelScore(levelScore)
-        val last = engine.levelIndex == SOKOBAN_LEVELS.lastIndex
+        val last = engine.levelIndex >= SokobanGenerator.LEVEL_COUNT - 1
         val total = engine.score
         _uiState.update {
             it.copy(
@@ -209,6 +217,8 @@ class SokobanViewModel(
                 height = engine.level.height,
                 walls = engine.level.walls,
                 targets = engine.level.targets,
+                startPlayer = engine.level.startPlayer,
+                startBoxes = engine.level.startBoxes,
                 player = engine.player,
                 boxes = engine.boxPositions,
                 moves = engine.moveCount,
@@ -216,7 +226,7 @@ class SokobanViewModel(
                 totalScore = engine.score,
                 boxesOnTargets = engine.boxesOnTargets,
                 isSolved = engine.isSolved,
-                isLastLevel = engine.levelIndex == SOKOBAN_LEVELS.lastIndex,
+                isLastLevel = engine.levelIndex >= SokobanGenerator.LEVEL_COUNT - 1,
             )
         }
     }
@@ -232,6 +242,8 @@ class SokobanViewModel(
         height = engine.level.height,
         walls = engine.level.walls,
         targets = engine.level.targets,
+        startPlayer = engine.level.startPlayer,
+        startBoxes = engine.level.startBoxes,
         player = engine.player,
         boxes = engine.boxPositions,
         moves = engine.moveCount,
@@ -239,7 +251,7 @@ class SokobanViewModel(
         totalScore = engine.score,
         boxesOnTargets = engine.boxesOnTargets,
         isSolved = engine.isSolved,
-        isLastLevel = engine.levelIndex == SOKOBAN_LEVELS.lastIndex,
+        isLastLevel = engine.levelIndex >= SokobanGenerator.LEVEL_COUNT - 1,
     )
 
     companion object {

@@ -1,6 +1,7 @@
 package com.playbox.app.games.whackamole
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -26,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -33,18 +35,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.R
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameBoardFrame
 import com.playbox.app.ui.components.game.GameContentContainer
@@ -295,6 +301,15 @@ private fun WhackBoard(
         ),
         label = "mole-bob-value",
     )
+    val holeBitmap = ImageBitmap.imageResource(R.drawable.whack_hole)
+    val moleBitmap = ImageBitmap.imageResource(R.drawable.whack_mole)
+    val visibility = (0 until WHACK_HOLE_COUNT).map { index ->
+        animateFloatAsState(
+            targetValue = if (index in state.activeHoles) 1f else 0f,
+            animationSpec = tween(durationMillis = 150),
+            label = "hole-$index",
+        ).value
+    }
     Canvas(
         modifier = modifier.pointerInput(state.phase, state.activeHoles) {
             detectTapGestures { offset ->
@@ -318,9 +333,34 @@ private fun WhackBoard(
                 val index = row * WHACK_COLUMNS + column
                 val centerX = (column + 0.5f) * cellWidth
                 val centerY = (row + 0.5f) * cellHeight
-                drawHole(centerX, centerY, cellWidth, cellHeight)
-                if (index in state.activeHoles) {
-                    drawMole(centerX, centerY, cellWidth, cellHeight, bob, state.hitHole == index)
+                val holeSize = cellWidth * 0.74f
+                val holeCenterY = centerY + cellHeight * 0.10f
+                drawImage(
+                    image = holeBitmap,
+                    dstOffset = IntOffset(
+                        (centerX - holeSize / 2f).toInt(),
+                        (holeCenterY - holeSize / 2f).toInt(),
+                    ),
+                    dstSize = IntSize(holeSize.toInt(), holeSize.toInt()),
+                    filterQuality = FilterQuality.Medium,
+                )
+                val rise = visibility[index]
+                if (rise > 0.001f) {
+                    val moleWidth = cellWidth * 0.92f
+                    val moleHeight = moleWidth * moleBitmap.height / moleBitmap.width
+                    val bottom = holeCenterY + holeSize * 0.30f
+                    val top = bottom - moleHeight + (1f - rise) * moleHeight * 0.82f -
+                        bob * cellHeight * 0.015f
+                    drawImage(
+                        image = moleBitmap,
+                        dstOffset = IntOffset(
+                            (centerX - moleWidth / 2f).toInt(),
+                            top.toInt(),
+                        ),
+                        dstSize = IntSize(moleWidth.toInt(), moleHeight.toInt()),
+                        alpha = rise.coerceIn(0f, 1f),
+                        filterQuality = FilterQuality.Medium,
+                    )
                 }
                 if (state.hitHole == index) {
                     drawCircle(
@@ -333,91 +373,6 @@ private fun WhackBoard(
             }
         }
     }
-}
-
-private fun DrawScope.drawHole(centerX: Float, centerY: Float, cellWidth: Float, cellHeight: Float) {
-    val width = cellWidth * 0.66f
-    val height = cellHeight * 0.32f
-    val topLeft = Offset(centerX - width / 2f, centerY + cellHeight * 0.10f - height / 2f)
-    drawOval(
-        color = HoleDark,
-        topLeft = topLeft,
-        size = Size(width, height),
-    )
-    drawOval(
-        color = HoleRim.copy(alpha = 0.75f),
-        topLeft = topLeft,
-        size = Size(width, height),
-        style = Stroke(width = cellWidth * 0.025f),
-    )
-    drawOval(
-        color = Color.Black.copy(alpha = 0.55f),
-        topLeft = Offset(topLeft.x + width * 0.12f, topLeft.y + height * 0.20f),
-        size = Size(width * 0.76f, height * 0.54f),
-    )
-}
-
-private fun DrawScope.drawMole(
-    centerX: Float,
-    centerY: Float,
-    cellWidth: Float,
-    cellHeight: Float,
-    bob: Float,
-    hit: Boolean,
-) {
-    val bodyWidth = cellWidth * 0.42f
-    val bodyHeight = cellHeight * 0.44f
-    val bodyCenterY = centerY - cellHeight * 0.13f - bob * cellHeight * 0.035f
-    val bodyTopLeft = Offset(centerX - bodyWidth / 2f, bodyCenterY - bodyHeight / 2f)
-    val fur = if (hit) MoleLight else MoleBrown
-
-    // Ears
-    drawCircle(
-        color = MoleDark,
-        radius = cellWidth * 0.085f,
-        center = Offset(centerX - bodyWidth * 0.34f, bodyCenterY - bodyHeight * 0.36f),
-    )
-    drawCircle(
-        color = MoleDark,
-        radius = cellWidth * 0.085f,
-        center = Offset(centerX + bodyWidth * 0.34f, bodyCenterY - bodyHeight * 0.36f),
-    )
-    // Head/body
-    drawOval(
-        color = fur,
-        topLeft = bodyTopLeft,
-        size = Size(bodyWidth, bodyHeight),
-    )
-    // Muzzle
-    drawOval(
-        color = MoleLight,
-        topLeft = Offset(centerX - bodyWidth * 0.23f, bodyCenterY + bodyHeight * 0.12f),
-        size = Size(bodyWidth * 0.46f, bodyHeight * 0.24f),
-    )
-    // Eyes
-    val eyeY = bodyCenterY - bodyHeight * 0.08f
-    val eyeOffset = bodyWidth * 0.20f
-    drawCircle(color = Color(0xFFFFF4DE), radius = cellWidth * 0.055f, center = Offset(centerX - eyeOffset, eyeY))
-    drawCircle(color = Color(0xFFFFF4DE), radius = cellWidth * 0.055f, center = Offset(centerX + eyeOffset, eyeY))
-    drawCircle(color = MoleDark, radius = cellWidth * 0.024f, center = Offset(centerX - eyeOffset, eyeY))
-    drawCircle(color = MoleDark, radius = cellWidth * 0.024f, center = Offset(centerX + eyeOffset, eyeY))
-    // Nose
-    drawCircle(
-        color = Color(0xFF4A2920),
-        radius = cellWidth * 0.045f,
-        center = Offset(centerX, bodyCenterY + bodyHeight * 0.20f),
-    )
-    // Front paws at the rim
-    drawOval(
-        color = MoleDark,
-        topLeft = Offset(centerX - bodyWidth * 0.58f, bodyCenterY + bodyHeight * 0.30f),
-        size = Size(bodyWidth * 0.22f, bodyHeight * 0.13f),
-    )
-    drawOval(
-        color = MoleDark,
-        topLeft = Offset(centerX + bodyWidth * 0.36f, bodyCenterY + bodyHeight * 0.30f),
-        size = Size(bodyWidth * 0.22f, bodyHeight * 0.13f),
-    )
 }
 
 @Composable

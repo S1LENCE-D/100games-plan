@@ -21,6 +21,7 @@ class WhackAMoleEngine(
 ) {
     private val activeUntil = mutableMapOf<Int, Long>()
     private var nextSpawnAt = 450L
+    private var lastSpawnHole = -1
 
     var elapsedMillis: Long = 0L
         private set
@@ -54,8 +55,11 @@ class WhackAMoleEngine(
             if (activeUntil.size < 3) {
                 val free = (0 until WHACK_HOLE_COUNT).filterNot { it in activeUntil }
                 if (free.isNotEmpty()) {
-                    val hole = free[random.nextInt(free.size)]
+                    val withoutRepeat = free.filterNot { it == lastSpawnHole }
+                    val choices = withoutRepeat.ifEmpty { free }
+                    val hole = choices[random.nextInt(choices.size)]
                     activeUntil[hole] = nextSpawnAt + upDuration(nextSpawnAt)
+                    lastSpawnHole = hole
                 }
             }
             nextSpawnAt += spawnInterval(nextSpawnAt)

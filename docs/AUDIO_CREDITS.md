@@ -30,3 +30,17 @@ feedback_card.wav          fdc5e25ab7654bdaa831eeab3d063a61d122d712c89f54ab58940
 ## 许可说明
 
 上述音效均为 CC0 1.0，可商用、可修改、无需署名。此处保留作者与来源信息，便于追溯和替换。Kenney 的素材包页面同时标注 CC0；如后续替换素材，应继续保留来源与许可记录。
+
+## 图像素材（打地鼠）
+
+| 用途 | 文件 | 作者 / 来源 | 许可 | 处理 |
+| --- | --- | --- | --- | --- |
+| 地鼠 | `whack_mole.png` | Openclipart，[Cartoon Mole #168496](https://openclipart.org/detail/168496/cartoon-mole) | [CC0 1.0 / Public Domain](https://creativecommons.org/publicdomain/zero/1.0/) | 裁去透明边缘，缩放至 480 px 高 |
+| 洞口 | `whack_hole.png` | Kenney，[Rolling Ball Assets](https://kenney.nl/assets/rolling-ball-assets) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 从 96×96 放大到 256×256 |
+
+处理后文件 SHA-256：
+
+```text
+whack_mole.png  04e7316c35f04f1233bfbc49aaf0041ca46cf16b4a1d7fbadc94c2b263b5c270
+whack_hole.png  1b02007fe5008a35c93a831abdb929ee155b8feaa4cb038211015ad553507146
+```
