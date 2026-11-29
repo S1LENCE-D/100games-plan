@@ -7,6 +7,9 @@ const val WHACK_COLUMNS = 3
 const val WHACK_ROWS = 3
 const val WHACK_HOLE_COUNT = WHACK_COLUMNS * WHACK_ROWS
 
+/** 地鼠到点后仍保留的额外命中宽限，避免后期视觉与判定过于严苛。 */
+const val WHACK_HIT_GRACE_MILLIS = 150L
+
 data class WhackHit(
     val hit: Boolean,
     val points: Int,
@@ -71,7 +74,7 @@ class WhackAMoleEngine(
     fun whack(index: Int, at: Long = elapsedMillis): WhackHit {
         update(at)
         val expiresAt = activeUntil[index]
-        if (expiresAt != null && elapsedMillis < expiresAt) {
+        if (expiresAt != null && elapsedMillis < expiresAt + WHACK_HIT_GRACE_MILLIS) {
             activeUntil.remove(index)
             combo++
             maxCombo = maxOf(maxCombo, combo)
@@ -88,7 +91,7 @@ class WhackAMoleEngine(
     private fun removeExpired(now: Long) {
         val iterator = activeUntil.entries.iterator()
         while (iterator.hasNext()) {
-            if (now >= iterator.next().value) iterator.remove()
+            if (now >= iterator.next().value + WHACK_HIT_GRACE_MILLIS) iterator.remove()
         }
     }
 
@@ -99,6 +102,6 @@ class WhackAMoleEngine(
 
     private fun upDuration(at: Long): Long {
         val progress = at.toFloat() / WHACK_DURATION_MILLIS
-        return (900L - (progress * 350L).toLong()).coerceIn(550L, 900L)
+        return (950L - (progress * 250L).toLong()).coerceIn(700L, 950L)
     }
 }

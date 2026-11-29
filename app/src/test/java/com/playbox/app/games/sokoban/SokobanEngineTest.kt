@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class SokobanEngineTest {
     @Test
@@ -114,13 +115,37 @@ class SokobanEngineTest {
         val hard = SokobanGenerator.generate(11, kotlin.random.Random(13))
         assertEquals(7, first.width)
         assertEquals(10, hard.width)
-        assertEquals(4, hard.targets.size)
-        assertTrue(first.startBoxes.any { it !in first.targets })
+        assertEquals("hard level target count", 4, hard.targets.size)
+        assertTrue(first.startBoxes.none { it in first.targets })
         assertTrue(solve(first))
         assertNotEquals(
             first.startBoxes to first.walls,
             second.startBoxes to second.walls,
         )
+    }
+
+    @Test
+    fun `all generated starts require every box to be moved`() {
+        for (index in 0 until SokobanGenerator.LEVEL_COUNT) {
+            val level = SokobanGenerator.generate(index, Random(index * 31 + 7))
+            assertTrue(
+                "level ${index + 1} starts with a box already on a target",
+                level.startBoxes.none { it in level.targets },
+            )
+        }
+    }
+
+    @Test
+    fun `generated starts never pre-place a box for random seeds`() {
+        repeat(20) { seed ->
+            for (index in 0 until SokobanGenerator.LEVEL_COUNT) {
+                val level = SokobanGenerator.generate(index, Random(seed * 131 + index))
+                assertTrue(
+                    "seed $seed level ${index + 1} has a box on a target",
+                    level.startBoxes.none { it in level.targets },
+                )
+            }
+        }
     }
 
     @Test

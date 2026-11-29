@@ -60,6 +60,16 @@ class WhackAMoleEngineTest {
     }
 
     @Test
+    fun `late tap within hit grace still scores`() {
+        val engine = WhackAMoleEngine(Random(5))
+        engine.update(500)
+        val hole = engine.activeHoles.first()
+        engine.update(1_400)
+        val result = engine.whack(hole, at = 1_400)
+        assertTrue(result.hit)
+    }
+
+    @Test
     fun `timer is clamped and game finishes at duration`() {
         val engine = WhackAMoleEngine(Random(1))
         engine.update(WHACK_DURATION_MILLIS + 5_000)

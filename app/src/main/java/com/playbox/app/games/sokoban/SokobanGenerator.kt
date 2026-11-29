@@ -69,15 +69,33 @@ object SokobanGenerator {
 
         val playerNeighbours = targets
             .flatMap { neighbours(it, width, height) }
-            .filter { it in floor && it !in boxes }
+            .filter { it in floor && it !in boxes && it !in targets }
             .distinct()
         if (playerNeighbours.isEmpty()) return null
         var player = playerNeighbours.random(random)
 
-        repeat(pulls) {
-            val candidates = buildList {
-                val row = player / width
-                val column = player % width
+        fun walkPlayer(steps: Int) {
+            repeat(steps) {
+                val options = neighbours(player, width, height).filter { it in floor && it !in boxes }
+                if (options.isEmpty()) return
+                player = options.random(random)
+            }
+        }
+
+        fun ensurePlayerOffTarget(): Boolean {
+            repeat(12) {
+                if (player !in targets) return true
+                val options = neighbours(player, width, height).filter { it in floor && it !in boxes }
+                if (options.isEmpty()) return false
+                player = options.random(random)
+            }
+            return player !in targets
+        }
+
+        fun availablePulls(): List<ReversePull> {
+            val row = player / width
+            val column = player % width
+            return buildList {
                 for (direction in SokobanDirection.entries) {
                     val boxRow = row + direction.dy
                     val boxColumn = column + direction.dx
@@ -92,14 +110,35 @@ object SokobanGenerator {
                     add(ReversePull(back, boxFrom))
                 }
             }
-            if (candidates.isEmpty()) return@repeat
-            val pull = candidates.random(random)
+        }
+
+        fun applyPull(pull: ReversePull) {
             boxes.remove(pull.boxFrom)
             boxes += player
             player = pull.player
         }
 
-        if (boxes.all { it in targets }) return null
+        repeat(pulls) {
+            walkPlayer(random.nextInt(3) + 1)
+            if (!ensurePlayerOffTarget()) return null
+            val candidates = availablePulls()
+            if (candidates.isEmpty()) return@repeat
+            applyPull(candidates.random(random))
+        }
+
+        // Every box must start off a target; otherwise the player sees boxes that
+        // are already solved. Keep pulling until the board has no pre-placed box.
+        var repair = 0
+        while (boxes.any { it in targets } && repair < 200) {
+            walkPlayer(random.nextInt(3) + 1)
+            if (!ensurePlayerOffTarget()) return null
+            val candidates = availablePulls()
+            if (candidates.isEmpty()) return null
+            applyPull(candidates.random(random))
+            repair++
+        }
+
+        if (boxes.any { it in targets }) return null
         return SokobanLevel(
             name = "随机关卡 ${index + 1}",
             width = width,
