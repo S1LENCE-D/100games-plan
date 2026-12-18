@@ -1,5 +1,9 @@
 package com.playbox.app.ui.screens.nearby
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,19 +16,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +39,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.playbox.app.ui.theme.GameTextStyles
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.games.ballbattle.BALL_TOTAL_SKILL_POINTS
 import com.playbox.app.games.ballbattle.BallAttribute
 import com.playbox.app.games.ballbattle.BallBattleSnapshot
@@ -114,7 +116,7 @@ private fun BallLobbyBuild(
             )
             Spacer(modifier = Modifier.height(12.dp))
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = GameShapes.PanelLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -166,12 +168,14 @@ private fun BallLobbyBuild(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(
+                AppButton(
+                    variant = AppButtonVariant.Secondary,
                     onClick = onRandom,
                     enabled = !ball.localReady,
                     modifier = Modifier.weight(1f),
                 ) { Text("随机分配") }
-                OutlinedButton(
+                AppButton(
+                    variant = AppButtonVariant.Secondary,
                     onClick = onReady,
                     enabled = !ball.localReady && ball.build.remaining == 0,
                     modifier = Modifier.weight(1f),
@@ -191,8 +195,8 @@ private fun BallLobbyBuild(
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(10.dp))
-            TextButton(onClick = onLeave) { Text(text = "返回房间") }
-            TextButton(onClick = onDisconnect) { Text(text = "断开连接") }
+            AppButton(variant = AppButtonVariant.Text, onClick = onLeave) { Text(text = "返回房间") }
+            AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect) { Text(text = "断开连接") }
         }
     }
 }
@@ -208,7 +212,7 @@ private fun NearbyBallSkillRow(
     onRemove: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = GameShapes.Panel,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -324,11 +328,11 @@ private fun BallLobbyBattle(
             )
             Spacer(modifier = Modifier.height(8.dp))
             if (ball.isFinished) {
-                Button(onClick = onLeave) { Text(text = "返回房间") }
+                AppButton(onClick = onLeave) { Text(text = "返回房间") }
             } else {
-                TextButton(onClick = onLeave) { Text(text = "退出本局") }
+                AppButton(variant = AppButtonVariant.Text, onClick = onLeave) { Text(text = "退出本局") }
             }
-            TextButton(onClick = onDisconnect) { Text(text = "断开连接") }
+            AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect) { Text(text = "断开连接") }
         }
     }
 }
@@ -438,16 +442,18 @@ private fun NearbyBallArena(
         snapshot.damageEvents.forEach { event ->
             val progress = ((snapshot.elapsedMs - event.atMs).coerceIn(0L, 1_000L) / 1_000f)
             val label = if (event.isCritical) "暴击 -${event.amount}" else "-${event.amount}"
-            val style = TextStyle(
+            val style = (if (event.isCritical) {
+                GameTextStyles.eventLarge
+            } else {
+                GameTextStyles.eventSmall
+            }).copy(
                 color = if (event.isCritical) {
-                    Color(0xFFFFC857)
+                    GameColors.CriticalGold
                 } else if (event.targetPlayer) {
                     damageToPlayerColor
                 } else {
                     damageToOpponentColor
                 },
-                fontSize = if (event.isCritical) 20.sp else 15.sp,
-                fontWeight = FontWeight.Bold,
             )
             val layout = textMeasurer.measure(label, style)
             drawText(

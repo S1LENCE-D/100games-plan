@@ -1,5 +1,7 @@
 package com.playbox.app.ui.screens.nearby
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,16 +19,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +42,7 @@ import com.playbox.app.games.uno.ColorPickerDialog
 import com.playbox.app.games.uno.UnoCardView
 import com.playbox.app.games.uno.UnoColor
 import com.playbox.app.ui.components.game.GameButtonContent
+import com.playbox.app.ui.theme.GameColors
 
 @Composable
 internal fun NearbyUnoContent(
@@ -56,7 +55,7 @@ internal fun NearbyUnoContent(
     val game = state.uno
     if (game == null) {
         InfoCard(title = "联机 UNO", message = "正在等待房主发牌…", showProgress = true)
-        TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) { Text("退出游戏") }
+        AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) { Text("退出游戏") }
         return
     }
     val me = state.myIndex.coerceIn(0, game.hands.lastIndex.coerceAtLeast(0))
@@ -146,14 +145,15 @@ internal fun NearbyUnoContent(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedButton(
+        AppButton(
+            variant = AppButtonVariant.Secondary,
             onClick = onDraw,
             enabled = myTurn,
             modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             contentPadding = PaddingValues(horizontal = 6.dp),
         ) { GameButtonContent(Icons.Filled.Add, "抽牌") }
         if (game.winner != null && state.isHost) {
-            Button(onClick = onNext, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            AppButton(onClick = onNext, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 GameButtonContent(Icons.Filled.Check, "下一轮")
             }
         }
@@ -167,7 +167,7 @@ internal fun NearbyUnoContent(
             textAlign = TextAlign.Center,
         )
     }
-    TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) { Text("退出游戏") }
+    AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) { Text("退出游戏") }
 
     wildIndex?.let { index ->
         ColorPickerDialog(
@@ -178,11 +178,11 @@ internal fun NearbyUnoContent(
 }
 
 private fun colorOf(color: UnoColor): Color = when (color) {
-    UnoColor.RED -> Color(0xFFD7263D)
-    UnoColor.YELLOW -> Color(0xFFF2C14E)
-    UnoColor.GREEN -> Color(0xFF2A9D5C)
-    UnoColor.BLUE -> Color(0xFF246EB9)
-    UnoColor.WILD -> Color(0xFF555B66)
+    UnoColor.RED -> GameColors.UnoRed
+    UnoColor.YELLOW -> GameColors.UnoYellow
+    UnoColor.GREEN -> GameColors.UnoGreen
+    UnoColor.BLUE -> GameColors.UnoBlue
+    UnoColor.WILD -> GameColors.UnoWild
 }
 
 private fun colorName(color: UnoColor): String = when (color) {

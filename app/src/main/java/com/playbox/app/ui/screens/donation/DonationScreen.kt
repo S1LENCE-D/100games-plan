@@ -11,19 +11,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.playbox.app.R
 import com.playbox.app.ui.components.SoftCard
+import com.playbox.app.ui.components.AppTopBar
 import com.playbox.app.ui.util.TrackScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,16 +43,10 @@ fun DonationRouteScreen(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            AppTopBar(
                 title = { Text(text = "请作者喝杯咖啡") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回设置",
-                        )
-                    }
-                },
+                onBack = onBack,
+                backContentDescription = "返回设置",
             )
         },
     ) { innerPadding ->
@@ -79,7 +70,7 @@ fun DonationRouteScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ) {
@@ -172,7 +163,7 @@ private fun QrCodeCard(
                     .widthIn(max = 420.dp)
                     .fillMaxWidth()
                     .aspectRatio(aspectRatio),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 color = Color.White,
             ) {
                 Image(

@@ -1,6 +1,7 @@
 package com.playbox.app.games.whackamole
 
-import androidx.compose.animation.core.FastOutSlowInEasing
+import com.playbox.app.ui.theme.GameShapes
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -55,17 +55,12 @@ import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameBoardFrame
 import com.playbox.app.ui.components.game.GameContentContainer
 import com.playbox.app.ui.components.game.GameReadyOverlay
+import com.playbox.app.ui.theme.GameColors
+import com.playbox.app.ui.theme.AppMotion
+import com.playbox.app.ui.theme.GameMotion
 import com.playbox.app.ui.components.game.GameResultDialog
 import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameStatusItem
-
-private val BoardGreen = Color(0xFF294738)
-private val HoleDark = Color(0xFF101B16)
-private val HoleRim = Color(0xFF7B6A4E)
-private val MoleBrown = Color(0xFF9B6A4A)
-private val MoleLight = Color(0xFFD7A477)
-private val MoleDark = Color(0xFF3A241B)
-private val HitGold = Color(0xFFFFD27A)
 
 @Composable
 fun WhackAMoleRouteScreen(
@@ -296,7 +291,7 @@ private fun WhackBoard(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(620, easing = FastOutSlowInEasing),
+            animation = tween(GameMotion.SPAWN, easing = AppMotion.standardEasing),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "mole-bob-value",
@@ -306,7 +301,7 @@ private fun WhackBoard(
     val visibility = (0 until WHACK_HOLE_COUNT).map { index ->
         animateFloatAsState(
             targetValue = if (index in state.activeHoles) 1f else 0f,
-            animationSpec = tween(durationMillis = 150),
+            animationSpec = tween(durationMillis = GameMotion.HIT),
             label = "hole-$index",
         ).value
     }
@@ -347,7 +342,7 @@ private fun WhackBoard(
         val cellWidth = size.width / WHACK_COLUMNS
         val cellHeight = size.height / WHACK_ROWS
         drawRoundRect(
-            color = BoardGreen,
+            color = GameColors.WhackBoard,
             cornerRadius = CornerRadius(cellWidth * 0.16f, cellWidth * 0.16f),
         )
         repeat(WHACK_ROWS) { row ->
@@ -386,7 +381,7 @@ private fun WhackBoard(
                 }
                 if (state.hitHole == index) {
                     drawCircle(
-                        color = HitGold.copy(alpha = 0.30f),
+                        color = GameColors.WhackHitGold.copy(alpha = 0.30f),
                         radius = cellWidth * 0.38f,
                         center = Offset(centerX, centerY),
                         style = Stroke(width = cellWidth * 0.035f),
@@ -412,7 +407,7 @@ private fun WhackStatsRow(state: WhackAMoleUiState) {
 @Composable
 private fun StatPill(label: String, value: String) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = GameShapes.PanelSmall,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
     ) {
         Column(
@@ -433,7 +428,7 @@ private fun StatPill(label: String, value: String) {
 private fun WhackSidePanel(state: WhackAMoleUiState, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(24.dp),
+        shape = GameShapes.Control,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(

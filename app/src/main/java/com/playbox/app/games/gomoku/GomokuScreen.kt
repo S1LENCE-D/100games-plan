@@ -1,5 +1,7 @@
 package com.playbox.app.games.gomoku
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -16,9 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameBoardFrame
 import com.playbox.app.ui.components.game.GameButtonContent
@@ -150,7 +151,8 @@ fun GomokuRouteScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        OutlinedButton(
+                        AppButton(
+                            variant = AppButtonVariant.Secondary,
                             onClick = viewModel::undo,
                             enabled = state.moveCount > 0 &&
                                 !state.isAiThinking &&
@@ -162,7 +164,8 @@ fun GomokuRouteScreen(
                         ) {
                             GameButtonContent(Icons.Filled.KeyboardArrowLeft, "悔棋")
                         }
-                        FilledTonalButton(
+                        AppButton(
+                            variant = AppButtonVariant.Tonal,
                             onClick = viewModel::restart,
                             modifier = Modifier
                                 .weight(1f)
@@ -262,8 +265,8 @@ private fun GomokuBoard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val lineColor = scheme.outline.copy(alpha = 0.62f)
-    val blackStone = Color(0xFF0A0D12)
-    val whiteStone = Color(0xFFF2EEE4)
+    val blackStone = GameColors.StoneBlack
+    val whiteStone = GameColors.StoneWhite
     val boardColor = scheme.surfaceContainerLow
     val winningColor = scheme.tertiary
     Canvas(

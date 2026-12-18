@@ -1,5 +1,9 @@
 package com.playbox.app.games.ballbattle
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,16 +16,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.playbox.app.ui.theme.GameTextStyles
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.AppContainer
 import com.playbox.app.ui.components.SoftCard
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
@@ -205,7 +208,7 @@ private fun BallBuildContent(
             )
             Spacer(modifier = Modifier.height(14.dp))
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = GameShapes.PanelLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -264,15 +267,15 @@ private fun BallBuildContent(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(onClick = onRandom, modifier = Modifier.weight(1f)) {
+                AppButton(variant = AppButtonVariant.Secondary, onClick = onRandom, modifier = Modifier.weight(1f)) {
                     Text(text = "随机分配")
                 }
-                OutlinedButton(onClick = onReset, modifier = Modifier.weight(1f)) {
+                AppButton(variant = AppButtonVariant.Secondary, onClick = onReset, modifier = Modifier.weight(1f)) {
                     Text(text = "重置")
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
-            Button(
+            AppButton(
                 onClick = onStart,
                 enabled = state.remainingPoints == 0,
                 modifier = Modifier
@@ -303,7 +306,7 @@ private fun SkillPointRow(
     onRemove: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = GameShapes.Panel,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -481,7 +484,7 @@ private fun BallArena(
     val flashColor = MaterialTheme.colorScheme.onSurface
     val damageToPlayerColor = MaterialTheme.colorScheme.error
     val damageToOpponentColor = MaterialTheme.colorScheme.primary
-    val criticalColor = Color(0xFFFFC857)
+    val criticalColor = GameColors.CriticalGold
     val textMeasurer = rememberTextMeasurer()
     Canvas(modifier = modifier) {
         drawRect(color = surface)
@@ -561,11 +564,11 @@ private fun BallArena(
                 event.targetPlayer -> damageToPlayerColor
                 else -> damageToOpponentColor
             }
-            val style = TextStyle(
-                color = color,
-                fontSize = if (event.isCritical) 23.sp else 17.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            val style = (if (event.isCritical) {
+                GameTextStyles.battleEventLarge
+            } else {
+                GameTextStyles.battleEventSmall
+            }).copy(color = color)
             val layout = textMeasurer.measure(label, style)
             val x = xOffset + event.x * scale - layout.size.width / 2f
             val y = yOffset + event.y * scale - layout.size.height / 2f - progress * 34f
@@ -577,5 +580,4 @@ private fun BallArena(
         }
     }
 }
-
 

@@ -11,6 +11,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -22,6 +25,7 @@ import com.playbox.app.feedback.FeedbackController
 import com.playbox.app.domain.model.AppSettings
 import com.playbox.app.ui.MainViewModel
 import com.playbox.app.ui.navigation.HundredGamesApp
+import com.playbox.app.ui.theme.LocalAppWindowSize
 import com.playbox.app.ui.theme.HundredGamesTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -44,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private var predictiveBackBlocker: OnBackInvokedCallback? = null
     private var displayLogged = false
 
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -55,6 +60,7 @@ class MainActivity : ComponentActivity() {
 
         val contentStartedAt = SystemClock.elapsedRealtime()
         setContent {
+            val windowSizeClass = calculateWindowSizeClass(this@MainActivity)
             val settings by mainViewModel.settings.collectAsStateWithLifecycle()
             LaunchedEffect(settings.soundEnabled, settings.hapticsEnabled) {
                 FeedbackController.updateSettings(
@@ -65,12 +71,14 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(settings.predictiveBackEnabled) {
                 updatePredictiveBack(settings.predictiveBackEnabled)
             }
-            HundredGamesTheme(
-                themeMode = settings.themeMode,
-                dynamicColor = settings.dynamicColorEnabled,
-                colorPalette = settings.colorPalette,
-            ) {
-                HundredGamesApp(container = (application as HundredGamesApplication).container)
+            CompositionLocalProvider(LocalAppWindowSize provides windowSizeClass) {
+                HundredGamesTheme(
+                    themeMode = settings.themeMode,
+                    dynamicColor = settings.dynamicColorEnabled,
+                    colorPalette = settings.colorPalette,
+                ) {
+                    HundredGamesApp(container = (application as HundredGamesApplication).container)
+                }
             }
         }
 

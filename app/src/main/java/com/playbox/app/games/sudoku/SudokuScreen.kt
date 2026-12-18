@@ -1,5 +1,8 @@
 package com.playbox.app.games.sudoku
 
+import com.playbox.app.ui.theme.AppFontFamily
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -12,10 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -250,6 +251,7 @@ private fun SudokuBoard(
                                 given -> scheme.onSurface
                                 else -> scheme.primary
                             },
+                            fontFamily = AppFontFamily,
                             fontSize = (cell * 0.5f / 2.75f).sp,
                             fontWeight = if (given) FontWeight.SemiBold else FontWeight.Normal,
                         ),
@@ -269,6 +271,7 @@ private fun SudokuBoard(
                             text = note.toString(),
                             style = TextStyle(
                                 color = scheme.onSurfaceVariant,
+                                fontFamily = AppFontFamily,
                                 fontSize = (cell * 0.19f / 2.75f).sp,
                             ),
                         )
@@ -318,7 +321,8 @@ private fun SudokuNumberPad(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             (1..5).forEach { number ->
-                FilledTonalButton(
+                AppButton(
+                    variant = AppButtonVariant.Tonal,
                     onClick = { onNumber(number) },
                     enabled = enabled,
                     modifier = Modifier
@@ -336,7 +340,8 @@ private fun SudokuNumberPad(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             (6..9).forEach { number ->
-                FilledTonalButton(
+                AppButton(
+                    variant = AppButtonVariant.Tonal,
                     onClick = { onNumber(number) },
                     enabled = enabled,
                     modifier = Modifier
@@ -347,7 +352,8 @@ private fun SudokuNumberPad(
                     Text(text = number.toString())
                 }
             }
-            OutlinedButton(
+            AppButton(
+                variant = AppButtonVariant.Secondary,
                 onClick = onErase,
                 enabled = enabled,
                 modifier = Modifier

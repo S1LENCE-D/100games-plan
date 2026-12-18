@@ -24,11 +24,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,8 +36,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
+import com.playbox.app.ui.components.AppTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -133,18 +132,15 @@ fun DiagnosticsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TrackRecomposition("DiagnosticsTopBar")
-            TopAppBar(
+            AppTopBar(
                 title = { Text(text = "运行日志") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回设置",
-                        )
-                    }
-                },
+                onBack = onBack,
+                backContentDescription = "返回设置",
                 actions = {
-                    TextButton(onClick = onRefreshLogs) {
+                    AppButton(
+                        onClick = onRefreshLogs,
+                        variant = AppButtonVariant.Text,
+                    ) {
                         Text(text = "刷新")
                     }
                     IconButton(
@@ -231,12 +227,13 @@ fun DiagnosticsScreen(
                 Text(text = "内存中的日志和本机日志文件都会被删除，此操作无法撤销。")
             },
             confirmButton = {
-                TextButton(
+                AppButton(
                     onClick = {
                         showClearConfirmation = false
                         onClearLogs()
                         scope.launch { snackbarHostState.showSnackbar("运行日志已清空") }
                     },
+                    variant = AppButtonVariant.Text,
                     colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
@@ -245,7 +242,10 @@ fun DiagnosticsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showClearConfirmation = false }) {
+                AppButton(
+                    onClick = { showClearConfirmation = false },
+                    variant = AppButtonVariant.Text,
+                ) {
                     Text(text = "取消")
                 }
             },
@@ -305,8 +305,9 @@ private fun DiagnosticsSummary(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
-            FilledTonalButton(
+            AppButton(
                 onClick = onCopyReport,
+                variant = AppButtonVariant.Tonal,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),

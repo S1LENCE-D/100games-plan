@@ -1,7 +1,8 @@
 package com.playbox.app.games.connectfour
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -19,13 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.theme.GameColors
+import com.playbox.app.ui.theme.AppMotion
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameBoardFrame
 import com.playbox.app.ui.components.game.GameButtonContent
@@ -292,7 +292,8 @@ private fun ConnectFourControls(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        OutlinedButton(
+        AppButton(
+            variant = AppButtonVariant.Secondary,
             onClick = viewModel::undo,
             enabled = state.moveCount > 0 && !state.isAiThinking && !state.isGameOver && !state.showResult,
             modifier = Modifier
@@ -301,7 +302,8 @@ private fun ConnectFourControls(
         ) {
             GameButtonContent(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "悔棋")
         }
-        FilledTonalButton(
+        AppButton(
+            variant = AppButtonVariant.Tonal,
             onClick = viewModel::restart,
             modifier = Modifier
                 .weight(1f)
@@ -348,10 +350,10 @@ private fun ConnectFourBoard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val frameColor = Color(0xFF1F4E79)
+    val frameColor = GameColors.ConnectFourFrame
     val emptyHole = scheme.surfaceContainerLowest
-    val red = Color(0xFFE05A62)
-    val yellow = Color(0xFFF0C64F)
+    val red = GameColors.ConnectFourRed
+    val yellow = GameColors.ConnectFourYellow
     val enabled = state.hasStarted && state.humanTurn && !state.isGameOver && !state.isAiThinking && !state.showResult
     var pressedColumn by remember { mutableIntStateOf(-1) }
     val fall = remember { Animatable(1f) }
@@ -364,7 +366,7 @@ private fun ConnectFourBoard(
                 fall.snapTo(0f)
                 fall.animateTo(
                     targetValue = 1f,
-                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+                    animationSpec = tween(durationMillis = AppMotion.EMPHASIZED, easing = AppMotion.standardEasing),
                 )
                 fallingMove = null
             }

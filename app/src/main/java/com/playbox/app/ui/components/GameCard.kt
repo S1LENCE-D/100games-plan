@@ -1,6 +1,5 @@
 package com.playbox.app.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.playbox.app.domain.model.GameInfo
 import com.playbox.app.diagnostics.TrackRecomposition
+import com.playbox.app.domain.model.GameInfo
+import com.playbox.app.ui.theme.AppControlSize
+import com.playbox.app.ui.theme.AppSpacing
+import com.playbox.app.ui.theme.tabularNumbers
 
 @Composable
 fun GameCard(
@@ -38,24 +38,14 @@ fun GameCard(
     modifier: Modifier = Modifier,
 ) {
     TrackRecomposition("GameCard")
-    Card(
+    AppCard(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 168.dp),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-        ),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(AppSpacing.lg),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -65,7 +55,7 @@ fun GameCard(
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(
                     onClick = onToggleFavorite,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(AppControlSize.minTouch),
                 ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
@@ -82,14 +72,14 @@ fun GameCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
             Text(
                 text = game.name,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xxs))
             Text(
                 text = game.tagline,
                 style = MaterialTheme.typography.bodySmall,
@@ -98,17 +88,17 @@ fun GameCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 HighScoreBadge(game = game, score = highScore)
                 if (playCount > 0) {
                     Text(
                         text = "玩过 ${playCount} 局",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.tabularNumbers(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

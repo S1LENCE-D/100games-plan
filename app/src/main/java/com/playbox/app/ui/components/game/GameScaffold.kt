@@ -21,14 +21,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -36,7 +33,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -44,14 +40,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.playbox.app.diagnostics.AppLogger
 import com.playbox.app.feedback.FeedbackController
+import com.playbox.app.ui.components.AppTopBar
+import com.playbox.app.ui.components.AppTopBarAction
+import com.playbox.app.ui.theme.AppBreakpoints
+import com.playbox.app.ui.theme.AppControlSize
+import com.playbox.app.ui.theme.AppElevation
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
+import com.playbox.app.ui.theme.AppSpacing
+import com.playbox.app.ui.theme.isCompactAppWidth
+import com.playbox.app.ui.theme.tabularNumbers
 import com.playbox.app.ui.util.TrackScreen
 import kotlinx.coroutines.launch
 
@@ -79,7 +82,7 @@ fun GameScaffold(
     onTogglePause: () -> Unit,
     modifier: Modifier = Modifier,
     scoreLabel: String = "得分",
-    bestScoreLabel: String = "最高分",
+    bestScoreLabel: String = "本机最高分",
     extraStats: List<GameStatusItem> = emptyList(),
     onHelpRequest: (() -> Unit)? = null,
     onSaveRequest: (() -> Unit)? = null,
@@ -99,6 +102,50 @@ fun GameScaffold(
     }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val topBarActions = buildList {
+        if (onSaveRequest != null) {
+            add(
+                AppTopBarAction(
+                    contentDescription = "保存游戏",
+                    icon = { Icon(imageVector = Icons.Filled.Save, contentDescription = null) },
+                    onClick = {
+                        FeedbackController.tap()
+                        onSaveRequest()
+                        scope.launch {
+                            snackbarHostState.showSnackbar("已保存当前进度")
+                        }
+                    },
+                ),
+            )
+        }
+        if (onHelpRequest != null) {
+            add(
+                AppTopBarAction(
+                    contentDescription = "查看玩法说明",
+                    icon = { Icon(imageVector = Icons.Filled.Info, contentDescription = null) },
+                    onClick = {
+                        FeedbackController.tap()
+                        onHelpRequest()
+                    },
+                ),
+            )
+        }
+        if (canPause) {
+            add(
+                AppTopBarAction(
+                    contentDescription = if (isPaused) "继续游戏" else "暂停游戏",
+                    icon = {
+                        if (isPaused) {
+                            Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null)
+                        } else {
+                            PauseGlyph()
+                        }
+                    },
+                    onClick = handleTogglePause,
+                ),
+            )
+        }
+    }
 
     BackHandler(onBack = handleBackRequest)
 
@@ -108,7 +155,7 @@ fun GameScaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             Column {
-                TopAppBar(
+                AppTopBar(
                 title = {
                     Text(
                         text = gameName,
@@ -116,58 +163,9 @@ fun GameScaffold(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                navigationIcon = {
-                    IconButton(onClick = handleBackRequest) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回",
-                        )
-                    }
-                },
-                actions = {
-                    if (onSaveRequest != null) {
-                        IconButton(onClick = {
-                            FeedbackController.tap()
-                            onSaveRequest()
-                            scope.launch {
-                                snackbarHostState.showSnackbar("已保存当前进度")
-                            }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Filled.Save,
-                                contentDescription = "保存游戏",
-                            )
-                        }
-                    }
-                    if (onHelpRequest != null) {
-                        IconButton(onClick = {
-                            FeedbackController.tap()
-                            onHelpRequest()
-                        }) {
-                            Icon(
-                                imageVector = Icons.Filled.Info,
-                                contentDescription = "查看玩法说明",
-                            )
-                        }
-                    }
-                    if (canPause) {
-                        IconButton(
-                            onClick = handleTogglePause,
-                            modifier = Modifier.semantics {
-                                contentDescription = if (isPaused) "继续游戏" else "暂停游戏"
-                            },
-                        ) {
-                            if (isPaused) {
-                                Icon(
-                                    imageVector = Icons.Filled.PlayArrow,
-                                    contentDescription = null,
-                                )
-                            } else {
-                                PauseGlyph()
-                            }
-                        }
-                    }
-                },
+                onBack = handleBackRequest,
+                backContentDescription = "返回",
+                actionItems = topBarActions,
             )
                 GameStatusBar(
                     score = score,
@@ -205,28 +203,28 @@ fun GameHelpSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp),
+                .padding(horizontal = AppSpacing.xxl)
+                .padding(bottom = AppSpacing.xxl),
         ) {
             Text(
                 text = "$gameName 玩法",
                 style = MaterialTheme.typography.headlineSmall,
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.lg))
             helpLines.forEach { line ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 12.dp),
+                        .padding(bottom = AppSpacing.md),
                 ) {
                     Box(
                         modifier = Modifier
-                            .padding(top = 8.dp)
+                            .padding(top = AppSpacing.sm)
                             .size(6.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.primary),
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(AppSpacing.md))
                     Text(
                         text = line,
                         style = MaterialTheme.typography.bodyLarge,
@@ -234,15 +232,16 @@ fun GameHelpSheet(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            FilledTonalButton(
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
+            AppButton(
                 onClick = {
                     FeedbackController.tap()
                     onDismiss()
                 },
+                variant = AppButtonVariant.Tonal,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = AppControlSize.minTouch),
             ) {
                 Text(text = "知道了")
             }
@@ -267,16 +266,16 @@ private fun GameStatusBar(
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 3.dp,
+        tonalElevation = AppElevation.statusBar,
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val useGrid = maxWidth < 600.dp && items.size > 4
+            val useGrid = maxWidth < AppBreakpoints.Medium.dp && items.size > 4
             if (useGrid) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                        .padding(horizontal = AppSpacing.xl, vertical = AppSpacing.sm),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(AppSpacing.sm),
                 ) {
                     items.chunked(3).forEach { rowItems ->
                         Row(modifier = Modifier.fillMaxWidth()) {
@@ -296,7 +295,7 @@ private fun GameStatusBar(
             } else {
                 GameStatusRow(
                     items = items,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                    modifier = Modifier.padding(horizontal = AppSpacing.xl, vertical = AppSpacing.sm),
                 )
             }
         }
@@ -315,7 +314,7 @@ private fun GameStatusRow(
     ) {
         items.forEachIndexed { index, item ->
             if (index > 0) {
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(AppSpacing.md))
             }
             GameStatusCell(
                 item = item,
@@ -332,7 +331,7 @@ private fun GameStatusCell(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    val isExpanded = LocalConfiguration.current.screenWidthDp >= 600
+    val isExpanded = !isCompactAppWidth()
     Column(modifier = modifier) {
         Text(
             text = item.value,
@@ -340,7 +339,7 @@ private fun GameStatusCell(
                 compact -> MaterialTheme.typography.titleSmall
                 isExpanded -> MaterialTheme.typography.titleLarge
                 else -> MaterialTheme.typography.titleMedium
-            },
+            }.tabularNumbers(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -364,8 +363,8 @@ fun GameContentContainer(
     content: @Composable BoxScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val horizontalPadding = if (maxWidth >= 600.dp) 24.dp else 16.dp
-        val verticalPadding = if (maxHeight < 420.dp) 8.dp else 12.dp
+        val horizontalPadding = if (maxWidth >= AppBreakpoints.Compact.dp) AppSpacing.xxl else AppSpacing.lg
+        val verticalPadding = if (maxHeight < 420.dp) AppSpacing.sm else AppSpacing.md
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -393,7 +392,7 @@ fun GameBoardFrame(
             width = 1.dp,
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
         ),
-        tonalElevation = 1.dp,
+        tonalElevation = AppElevation.subtle,
     ) {
         val contentModifier = if (clipContent) {
             Modifier

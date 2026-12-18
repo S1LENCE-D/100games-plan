@@ -1,5 +1,9 @@
 package com.playbox.app.games.uno
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,21 +24,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.playbox.app.ui.theme.GameTextStyles
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.AppContainer
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameButtonContent
@@ -121,7 +123,7 @@ fun UnoRouteScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = GameShapes.CardLarge,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     Column(
@@ -244,7 +246,8 @@ fun UnoRouteScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedButton(
+                    AppButton(
+                        variant = AppButtonVariant.Secondary,
                         onClick = viewModel::drawCard,
                         enabled = state.humanTurn && !state.hasDrawnThisTurn && !state.isGameOver,
                         modifier = Modifier
@@ -255,7 +258,8 @@ fun UnoRouteScreen(
                         GameButtonContent(Icons.Filled.Add, "抽牌")
                     }
                     if (state.hasDrawnThisTurn && state.humanTurn) {
-                        OutlinedButton(
+                        AppButton(
+                            variant = AppButtonVariant.Secondary,
                             onClick = viewModel::endTurnAfterDraw,
                             modifier = Modifier
                                 .weight(1f)
@@ -266,7 +270,7 @@ fun UnoRouteScreen(
                         }
                     }
                     val canCallUno = state.humanTurn && state.hand.size == 2 && !state.unoDeclared
-                    Button(
+                    AppButton(
                         onClick = viewModel::callUno,
                         enabled = canCallUno,
                         modifier = Modifier
@@ -347,7 +351,7 @@ private fun OpponentRow(state: UnoUiState) {
             val current = state.currentPlayer == player && !state.isGameOver
             Surface(
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(14.dp),
+                shape = GameShapes.PanelSmall,
                 color = if (current) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                 border = if (current) BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary) else null,
             ) {
@@ -393,8 +397,8 @@ internal fun UnoCardView(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.45f)
             .clickable(enabled = enabled, onClick = onClick),
-        shape = RoundedCornerShape(10.dp),
-        color = if (card.isWild) Color(0xFF202126) else baseColor,
+        shape = GameShapes.Card,
+        color = if (card.isWild) GameColors.UnoWild else baseColor,
         border = BorderStroke(
             width = 2.dp,
             color = if (enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f) else Color.Transparent,
@@ -420,14 +424,17 @@ internal fun UnoCardView(
             Surface(
                 modifier = Modifier.size(width = 48.dp, height = 68.dp),
                 shape = CircleShape,
-                color = Color(0xFFF6EEE2),
+                color = GameColors.UnoCardFace,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = card.label(),
-                        fontSize = if (card.kind == UnoKind.NUMBER) 26.sp else 21.sp,
-                        fontWeight = FontWeight.Black,
-                        color = if (card.isWild) Color(0xFF17191E) else baseColor,
+                        style = if (card.kind == UnoKind.NUMBER) {
+                            GameTextStyles.unoNumber
+                        } else {
+                            GameTextStyles.unoAction
+                        },
+                        color = if (card.isWild) GameColors.UnoCardInk else baseColor,
                     )
                 }
             }
@@ -439,8 +446,8 @@ internal fun UnoCardView(
 internal fun CardBack(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
-        color = Color(0xFF17191F),
+        shape = GameShapes.Card,
+        color = GameColors.UnoCardBack,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -453,9 +460,8 @@ internal fun CardBack(modifier: Modifier = Modifier) {
             ) {
                 Text(
                     text = "UNO",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color(0xFFF2C14E),
+                    style = GameTextStyles.unoBackLabel,
+                    color = GameColors.UnoCardBackGold,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -483,7 +489,7 @@ internal fun ColorPickerDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(UnoColor.RED, UnoColor.YELLOW, UnoColor.GREEN, UnoColor.BLUE).forEach { color ->
-                    Button(
+                    AppButton(
                         onClick = { onSelect(color) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
@@ -497,17 +503,17 @@ internal fun ColorPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            AppButton(variant = AppButtonVariant.Text, onClick = onDismiss) { Text("取消") }
         },
     )
 }
 
 private fun cardColor(color: UnoColor): Color = when (color) {
-    UnoColor.RED -> Color(0xFFD7263D)
-    UnoColor.YELLOW -> Color(0xFFF2C14E)
-    UnoColor.GREEN -> Color(0xFF2A9D5C)
-    UnoColor.BLUE -> Color(0xFF246EB9)
-    UnoColor.WILD -> Color(0xFF202126)
+    UnoColor.RED -> GameColors.UnoRed
+    UnoColor.YELLOW -> GameColors.UnoYellow
+    UnoColor.GREEN -> GameColors.UnoGreen
+    UnoColor.BLUE -> GameColors.UnoBlue
+    UnoColor.WILD -> GameColors.UnoWild
 }
 
 private fun colorLabel(color: UnoColor): String = when (color) {

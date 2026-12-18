@@ -7,7 +7,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalView
@@ -15,6 +17,9 @@ import androidx.core.view.WindowCompat
 import com.playbox.app.ui.util.findActivity
 import com.playbox.app.domain.model.AppColorPalette
 import com.playbox.app.domain.model.ThemeMode
+
+/** Whether the app is currently rendering its dark theme; used by palette previews. */
+internal val LocalAppDarkTheme = staticCompositionLocalOf { false }
 
 @Composable
 fun HundredGamesTheme(
@@ -51,19 +56,24 @@ fun HundredGamesTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = AppTypography,
-        shapes = AppShapes,
-        content = content,
-    )
+    CompositionLocalProvider(
+        LocalAppDarkTheme provides darkTheme,
+        LocalAppStatusColors provides if (darkTheme) DarkAppStatusColors else LightAppStatusColors,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = AppTypography,
+            shapes = AppShapes,
+            content = content,
+        )
+    }
 }
 
 /**
  * Material 默认浅色背景接近纯白，在 OLED/夜间高亮度下容易刺眼。
  * 保留调色板色相，把页面、卡片与面板整体降低 2~6 个明度层级，并去掉纯白 surface。
  */
-private fun ColorScheme.softenedLightSurfaces(): ColorScheme {
+internal fun ColorScheme.softenedLightSurfaces(): ColorScheme {
     val page = lerp(surfaceContainer, surfaceContainerHigh, 0.45f)
     val card = surfaceContainer
     return copy(

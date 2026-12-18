@@ -1,5 +1,9 @@
 package com.playbox.app.games.klotski
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -15,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -23,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +54,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.playbox.app.ui.theme.GameTextStyles
+import com.playbox.app.ui.theme.GameColors
+import com.playbox.app.ui.theme.AppElevation
 import com.playbox.app.AppContainer
 import com.playbox.app.feedback.FeedbackController
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
@@ -343,33 +348,33 @@ private fun KlotskiBoard(
         val cellHeight = size.height / KlotskiEngine.KLOTSKI_HEIGHT
 
         drawRoundRect(
-            color = Color(0xFF11161D),
+            color = GameColors.KlotskiBoard,
             cornerRadius = CornerRadius(size.minDimension * 0.025f, size.minDimension * 0.025f),
         )
         for (r in 0..KlotskiEngine.KLOTSKI_HEIGHT) {
             val y = r * cellHeight
-            drawLine(Color(0xFF26303B), Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+            drawLine(GameColors.KlotskiLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
         }
         for (c in 0..KlotskiEngine.KLOTSKI_WIDTH) {
             val x = c * cellWidth
-            drawLine(Color(0xFF26303B), Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
+            drawLine(GameColors.KlotskiLine, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
         }
 
         // 目标出口：底部中央 2×2 区域
         drawRect(
-            color = Color(0x2ED9B56D),
+            color = GameColors.KlotskiGold.copy(alpha = 0.18f),
             topLeft = Offset(cellWidth, cellHeight * 3f),
             size = Size(cellWidth * 2f, cellHeight * 2f),
         )
         drawRoundRect(
-            color = Color(0xFFD9B56D).copy(alpha = 0.55f),
+            color = GameColors.KlotskiGold.copy(alpha = 0.55f),
             topLeft = Offset(cellWidth + gap, cellHeight * 3f + gap),
             size = Size(cellWidth * 2f - gap * 2f, cellHeight * 2f - gap * 2f),
             cornerRadius = CornerRadius(gap * 1.5f, gap * 1.5f),
             style = Stroke(width = max(1.5f, gap * 0.3f)),
         )
         drawLine(
-            color = Color(0xFFD9B56D),
+            color = GameColors.KlotskiGold,
             start = Offset(cellWidth * 1.15f, size.height - 2f),
             end = Offset(cellWidth * 2.85f, size.height - 2f),
             strokeWidth = max(2f, gap * 0.5f),
@@ -385,10 +390,10 @@ private fun KlotskiBoard(
                 height = piece.height * cellHeight - gap * 2f,
             )
             val fill = when {
-                piece.id == KlotskiEngine.CAO_ID -> Color(0xFFB4514B)
-                piece.width > piece.height -> Color(0xFF3F6E62)
-                piece.height > piece.width -> Color(0xFF35506B)
-                else -> Color(0xFF6C5B4A)
+                piece.id == KlotskiEngine.CAO_ID -> GameColors.KlotskiCao
+                piece.width > piece.height -> GameColors.KlotskiHorizontal
+                piece.height > piece.width -> GameColors.KlotskiVertical
+                else -> GameColors.KlotskiSoldier
             }
             val isSelected = piece.id == state.selectedId
             drawRoundRect(
@@ -398,20 +403,20 @@ private fun KlotskiBoard(
                 cornerRadius = CornerRadius(gap * 1.6f, gap * 1.6f),
             )
             drawRoundRect(
-                color = if (isSelected) Color(0xFFFFD79A) else fill.copy(alpha = 0.45f),
+                color = if (isSelected) GameColors.KlotskiSelected else fill.copy(alpha = 0.45f),
                 topLeft = topLeft,
                 size = pieceSize,
                 cornerRadius = CornerRadius(gap * 1.6f, gap * 1.6f),
                 style = Stroke(width = if (isSelected) max(3f, gap * 0.55f) else max(1f, gap * 0.2f)),
             )
-            val fontSize = if (piece.id == KlotskiEngine.CAO_ID) 20.sp else 13.sp
+            val baseStyle = if (piece.id == KlotskiEngine.CAO_ID) {
+                GameTextStyles.klotskiCao
+            } else {
+                GameTextStyles.klotskiPiece
+            }
             val layout = textMeasurer.measure(
                 text = piece.name,
-                style = TextStyle(
-                    color = Color(0xFFF6EEDD),
-                    fontSize = fontSize,
-                    fontWeight = FontWeight.SemiBold,
-                ),
+                style = baseStyle.copy(color = GameColors.KlotskiText),
             )
             drawText(
                 textLayoutResult = layout,
@@ -422,7 +427,7 @@ private fun KlotskiBoard(
             )
             if (isSelected) {
                 drawCircle(
-                    color = Color(0xFFFFD79A),
+                    color = GameColors.KlotskiSelected,
                     radius = max(2.5f, gap * 0.35f),
                     center = Offset(topLeft.x + pieceSize.width - gap, topLeft.y + gap),
                 )
@@ -469,8 +474,8 @@ private fun KlotskiSidePanel(
     ) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-            shape = RoundedCornerShape(22.dp),
-            tonalElevation = 1.dp,
+            shape = GameShapes.BoardLarge,
+            tonalElevation = AppElevation.subtle,
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(statusText, style = MaterialTheme.typography.titleSmall)
@@ -490,7 +495,7 @@ private fun KlotskiSidePanel(
         }
         Surface(
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-            shape = RoundedCornerShape(22.dp),
+            shape = GameShapes.BoardLarge,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -561,12 +566,13 @@ private fun DirectionButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(
+    AppButton(
+        variant = AppButtonVariant.Tonal,
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.size(52.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = GameShapes.Panel,
     ) {
         Icon(icon, contentDescription = direction.name)
     }
@@ -579,7 +585,7 @@ private fun ActionButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(onClick = onClick, enabled = enabled) {
+    AppButton(variant = AppButtonVariant.Tonal, onClick = onClick, enabled = enabled) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
         Text(label)

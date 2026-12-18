@@ -1,17 +1,15 @@
 package com.playbox.app.ui.screens.nearby
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +20,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.playbox.app.games.nearby.NearbyUiState
+import com.playbox.app.ui.components.AppTextField
 
 @Composable
 internal fun BombContent(
@@ -75,21 +74,21 @@ internal fun BombContent(
         )
     }
     Spacer(modifier = Modifier.height(16.dp))
-    OutlinedTextField(
+    AppTextField(
         value = input,
         onValueChange = { value ->
             if (value.length <= 3 && value.all(Char::isDigit)) input = value
         },
-        label = { Text(text = "输入 1–100") },
+        label = "输入 1–100",
         singleLine = true,
         enabled = !bomb.isOver && !bomb.waiting,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.fillMaxWidth(),
     )
     Spacer(modifier = Modifier.height(10.dp))
-    Button(
+    AppButton(
         onClick = {
-            val value = input.toIntOrNull() ?: return@Button
+            val value = input.toIntOrNull() ?: return@AppButton
             onGuess(value)
             input = ""
         },
@@ -115,7 +114,7 @@ internal fun BombContent(
         )
         Spacer(modifier = Modifier.height(10.dp))
         if (state.isHost) {
-            OutlinedButton(onClick = onRematch, modifier = Modifier.fillMaxWidth()) {
+            AppButton(variant = AppButtonVariant.Secondary, onClick = onRematch, modifier = Modifier.fillMaxWidth()) {
                 Text(text = "再来一局")
             }
         } else {
@@ -128,7 +127,7 @@ internal fun BombContent(
             )
         }
     }
-    TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+    AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
         Text(text = "断开连接")
     }
 }

@@ -1,5 +1,7 @@
 package com.playbox.app.games.reversi
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameBoardFrame
 import com.playbox.app.ui.components.game.GameButtonContent
@@ -271,7 +272,8 @@ private fun ReversiControls(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        OutlinedButton(
+        AppButton(
+            variant = AppButtonVariant.Secondary,
             onClick = viewModel::undo,
             enabled = state.hasStarted && !state.gameOver && !state.isAiThinking &&
                 state.blackCount + state.whiteCount > 4,
@@ -281,7 +283,8 @@ private fun ReversiControls(
         ) {
             GameButtonContent(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "悔棋")
         }
-        FilledTonalButton(
+        AppButton(
+            variant = AppButtonVariant.Tonal,
             onClick = viewModel::restart,
             modifier = Modifier
                 .weight(1f)
@@ -334,10 +337,10 @@ private fun ReversiBoard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val felt = Color(0xFF2E6B50)
-    val grid = Color(0xFF173D2D)
-    val black = Color(0xFF0B0E12)
-    val white = Color(0xFFF4EFE4)
+    val felt = GameColors.ReversiFelt
+    val grid = GameColors.ReversiGrid
+    val black = GameColors.ReversiBlack
+    val white = GameColors.ReversiWhite
     val enabled = state.hasStarted && state.humanTurn && !state.gameOver && !state.isAiThinking && !state.showResult
     Canvas(
         modifier = modifier.pointerInput(enabled, state.mode) {

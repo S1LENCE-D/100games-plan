@@ -1,5 +1,7 @@
 package com.playbox.app.games.memory
 
+import com.playbox.app.ui.theme.GameShapes
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -235,7 +236,7 @@ private fun MemoryCardView(
         targetValue = if (visible) 1f else 0.94f,
         label = "memory-card-scale",
     )
-    val shape = RoundedCornerShape(14.dp)
+    val shape = GameShapes.PanelSmall
     val interactionSource = remember { MutableInteractionSource() }
     Surface(
         modifier = modifier

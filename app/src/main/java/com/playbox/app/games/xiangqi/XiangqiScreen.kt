@@ -1,5 +1,7 @@
 package com.playbox.app.games.xiangqi
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameBoardFrame
 import com.playbox.app.ui.components.game.GameButtonContent
@@ -175,7 +176,8 @@ fun XiangqiRouteScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        OutlinedButton(
+                        AppButton(
+                            variant = AppButtonVariant.Secondary,
                             onClick = viewModel::undo,
                             enabled = state.moveCount > 0 &&
                                 !state.isAiThinking &&
@@ -187,7 +189,8 @@ fun XiangqiRouteScreen(
                         ) {
                             GameButtonContent(Icons.Filled.KeyboardArrowLeft, "悔棋")
                         }
-                        FilledTonalButton(
+                        AppButton(
+                            variant = AppButtonVariant.Tonal,
                             onClick = viewModel::restart,
                             modifier = Modifier
                                 .weight(1f)
@@ -300,12 +303,12 @@ internal fun XiangqiBoard(
     val scheme = MaterialTheme.colorScheme
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val boardColor = Color(0xFF2B211A)
-    val lineColor = Color(0xFFC8A96E).copy(alpha = 0.72f)
+    val boardColor = GameColors.XiangqiBoard
+    val lineColor = GameColors.XiangqiLine.copy(alpha = 0.72f)
     val flipped = flippedOverride ?: (state.mode == XiangqiMode.AI && state.humanColor == XiangqiColor.BLACK)
-    val redColor = Color(0xFFB73731)
-    val blackColor = Color(0xFF17191E)
-    val tokenColor = Color(0xFFE8DCC4)
+    val redColor = GameColors.XiangqiRed
+    val blackColor = GameColors.XiangqiBlack
+    val tokenColor = GameColors.XiangqiToken
 
     Canvas(
         modifier = modifier.pointerInput(flipped, state.board, state.isAiThinking, state.isGameOver) {

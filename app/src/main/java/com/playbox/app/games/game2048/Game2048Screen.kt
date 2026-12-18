@@ -1,7 +1,6 @@
 package com.playbox.app.games.game2048
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -57,10 +56,9 @@ import com.playbox.app.ui.components.game.GameSaveChoiceDialog
 import com.playbox.app.ui.components.game.GameResultDialog
 import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameStatusItem
+import com.playbox.app.ui.theme.AppMotion
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-private const val BOARD_ANIMATION_DURATION_MILLIS = 140
 
 private val HelpLines2048 = listOf(
     "向四个方向滑动棋盘，所有方块会一起移动。",
@@ -250,8 +248,8 @@ private fun Game2048Board(
         animationProgress.animateTo(
             targetValue = 1f,
             animationSpec = tween(
-                durationMillis = BOARD_ANIMATION_DURATION_MILLIS,
-                easing = FastOutSlowInEasing,
+                durationMillis = AppMotion.QUICK,
+                easing = AppMotion.standardEasing,
             ),
         )
         onAnimationFinished(animation.id)

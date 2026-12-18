@@ -1,5 +1,9 @@
 package com.playbox.app.ui.screens.nearby
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,11 +18,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,7 @@ import com.playbox.app.games.connectfour.CONNECT_FOUR_RED
 import com.playbox.app.games.connectfour.CONNECT_FOUR_ROWS
 import com.playbox.app.games.nearby.NearbyConnectFourUiState
 import com.playbox.app.games.nearby.NearbyUiState
+import com.playbox.app.ui.theme.GameColors
 
 @Composable
 internal fun NearbyConnectFourContent(
@@ -61,7 +63,7 @@ internal fun NearbyConnectFourContent(
             Box(
                 modifier = Modifier
                     .size(boardWidth)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(GameShapes.Board)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow),
             ) {
                 ConnectFourOnlineBoard(state, localTurn, onColumn, Modifier.fillMaxSize())
@@ -70,7 +72,7 @@ internal fun NearbyConnectFourContent(
                 InfoCard(title = "联机四子棋", message = info)
                 Spacer(modifier = Modifier.height(8.dp))
                 ConnectFourStatus(game, localPlayer, localTurn, state.isHost, onNext)
-                TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+                AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
                     Text("退出游戏")
                 }
             }
@@ -84,14 +86,14 @@ internal fun NearbyConnectFourContent(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(7f / 6f)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(GameShapes.Board)
             .background(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         ConnectFourOnlineBoard(state, localTurn, onColumn, Modifier.fillMaxSize())
     }
     Spacer(modifier = Modifier.height(12.dp))
     ConnectFourStatus(game, localPlayer, localTurn, state.isHost, onNext)
-    TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+    AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
         Text("退出游戏")
     }
 }
@@ -131,7 +133,7 @@ private fun ConnectFourStatus(
     if (game.isGameOver) {
         Spacer(modifier = Modifier.height(8.dp))
         if (isHost) {
-            Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text("下一轮") }
+            AppButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text("下一轮") }
         } else {
             Text(
                 text = "等待房主开始下一轮",
@@ -175,7 +177,7 @@ private fun ConnectFourOnlineBoard(
                 drawCircle(color = holeColor, radius = radius, center = center)
                 val player = game.board.getOrElse(row * CONNECT_FOUR_COLUMNS + column) { 0 }
                 if (player == 0) continue
-                val discColor = if (player == CONNECT_FOUR_RED) Color(0xFFE45757) else Color(0xFFF0C044)
+                val discColor = if (player == CONNECT_FOUR_RED) GameColors.ConnectFourRed else GameColors.ConnectFourYellow
                 drawCircle(color = Color.Black.copy(alpha = 0.24f), radius = radius, center = Offset(center.x + 1.5f, center.y + 2.5f))
                 drawCircle(color = discColor, radius = radius * 0.93f, center = center)
                 drawCircle(color = Color.White.copy(alpha = 0.2f), radius = radius * 0.48f, center = Offset(center.x - radius * 0.22f, center.y - radius * 0.24f))

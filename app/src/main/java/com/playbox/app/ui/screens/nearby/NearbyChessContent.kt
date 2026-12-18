@@ -1,5 +1,9 @@
 package com.playbox.app.ui.screens.nearby
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,11 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,7 +71,7 @@ internal fun NearbyChessContent(
             Column(modifier = Modifier.weight(1f)) {
                 ChessInfo(localColor)
                 ChessStatus(game, localColor, localTurn, state.isHost, onNext)
-                TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+                AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
                     Text("退出游戏")
                 }
             }
@@ -89,7 +90,7 @@ internal fun NearbyChessContent(
     )
     Spacer(modifier = Modifier.height(10.dp))
     ChessStatus(game, localColor, localTurn, state.isHost, onNext)
-    TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+    AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
         Text("退出游戏")
     }
 }
@@ -110,7 +111,7 @@ private fun ChessSurface(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(GameShapes.Panel)
             .background(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         ChessBoard(
@@ -151,7 +152,7 @@ private fun ChessStatus(
     if (game.isGameOver) {
         Spacer(modifier = Modifier.height(10.dp))
         if (isHost) {
-            Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+            AppButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
                 Text("下一轮")
             }
         } else {

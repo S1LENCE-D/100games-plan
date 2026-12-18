@@ -1,5 +1,7 @@
 package com.playbox.app.games.chess
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +19,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameBoardFrame
 import com.playbox.app.ui.components.game.GameButtonContent
@@ -178,7 +178,8 @@ fun ChessRouteScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        OutlinedButton(
+                        AppButton(
+                            variant = AppButtonVariant.Secondary,
                             onClick = viewModel::undo,
                             enabled = state.moveCount > 0 &&
                                 !state.isAiThinking &&
@@ -190,7 +191,8 @@ fun ChessRouteScreen(
                         ) {
                             GameButtonContent(Icons.Filled.KeyboardArrowLeft, "悔棋")
                         }
-                        FilledTonalButton(
+                        AppButton(
+                            variant = AppButtonVariant.Tonal,
                             onClick = viewModel::restart,
                             modifier = Modifier
                                 .weight(1f)
@@ -294,7 +296,8 @@ private fun PromotionDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.forEach { type ->
-                    TextButton(
+                    AppButton(
+                        variant = AppButtonVariant.Text,
                         onClick = { onSelect(type) },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -313,7 +316,7 @@ private fun PromotionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
+            AppButton(variant = AppButtonVariant.Text, onClick = onDismiss) { Text("取消") }
         },
     )
 }
@@ -342,8 +345,8 @@ internal fun ChessBoard(
     val scheme = MaterialTheme.colorScheme
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val lightSquare = Color(0xFFC7B18C)
-    val darkSquare = Color(0xFF67503D)
+    val lightSquare = GameColors.ChessLight
+    val darkSquare = GameColors.ChessDark
     val coordinateColor = scheme.onSurfaceVariant.copy(alpha = 0.7f)
     val flipped = flippedOverride ?: (state.mode == ChessMode.AI && state.humanColor == ChessColor.BLACK)
 
@@ -431,7 +434,7 @@ internal fun ChessBoard(
                         text = symbol,
                         topLeft = textTopLeft,
                         style = textStyle.copy(
-                            color = if (piece.color == ChessColor.WHITE) Color(0xFFF7F0E2) else Color(0xFF0C0E12),
+                            color = if (piece.color == ChessColor.WHITE) GameColors.ChessWhite else GameColors.ChessBlack,
                         ),
                     )
                 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.playbox.app.ui.theme.AppFontFamily
 import com.playbox.app.AppContainer
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameBackgroundPauseEffect
@@ -285,6 +286,7 @@ private fun MinesweeperBoard(
                             text = text,
                             style = TextStyle(
                                 color = numberColors[(cell.adjacentMines - 1).coerceIn(0, 7)],
+                                fontFamily = AppFontFamily,
                                 fontSize = (cellWidth * 0.55f / 2.75f).sp,
                                 fontWeight = FontWeight.Bold,
                             ),

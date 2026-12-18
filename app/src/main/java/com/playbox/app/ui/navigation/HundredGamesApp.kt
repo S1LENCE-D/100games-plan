@@ -6,7 +6,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +25,7 @@ import com.playbox.app.ui.screens.home.HomeRouteScreen
 import com.playbox.app.ui.screens.nearby.NearbyRouteScreen
 import com.playbox.app.ui.screens.settings.SettingsRouteScreen
 import com.playbox.app.games.GameHostScreen
-
-private const val SHARED_AXIS_DURATION_MILLIS = 220
+import com.playbox.app.ui.theme.AppMotion
 
 @Composable
 fun HundredGamesApp(container: AppContainer) {
@@ -68,49 +66,49 @@ private fun HundredGamesNavHost(
         enterTransition = {
             slideInHorizontally(
                 animationSpec = tween(
-                    durationMillis = SHARED_AXIS_DURATION_MILLIS,
-                    easing = FastOutSlowInEasing,
+                    durationMillis = AppMotion.NAV,
+                    easing = AppMotion.standardEasing,
                 ),
                 initialOffsetX = { fullWidth -> fullWidth / 10 },
             ) + fadeIn(animationSpec = tween(
-                    durationMillis = SHARED_AXIS_DURATION_MILLIS,
-                    easing = FastOutSlowInEasing,
+                    durationMillis = AppMotion.NAV,
+                    easing = AppMotion.standardEasing,
                 ))
         },
         exitTransition = {
             slideOutHorizontally(
                 animationSpec = tween(
-                    durationMillis = SHARED_AXIS_DURATION_MILLIS,
-                    easing = FastOutSlowInEasing,
+                    durationMillis = AppMotion.NAV,
+                    easing = AppMotion.standardEasing,
                 ),
                 targetOffsetX = { fullWidth -> -fullWidth / 14 },
             ) + fadeOut(animationSpec = tween(
-                    durationMillis = SHARED_AXIS_DURATION_MILLIS,
-                    easing = FastOutSlowInEasing,
+                    durationMillis = AppMotion.NAV,
+                    easing = AppMotion.standardEasing,
                 ))
         },
         popEnterTransition = {
             slideInHorizontally(
                 animationSpec = tween(
-                    durationMillis = SHARED_AXIS_DURATION_MILLIS,
-                    easing = FastOutSlowInEasing,
+                    durationMillis = AppMotion.NAV,
+                    easing = AppMotion.standardEasing,
                 ),
                 initialOffsetX = { fullWidth -> -fullWidth / 5 },
             ) + fadeIn(animationSpec = tween(
-                    durationMillis = SHARED_AXIS_DURATION_MILLIS,
-                    easing = FastOutSlowInEasing,
+                    durationMillis = AppMotion.NAV,
+                    easing = AppMotion.standardEasing,
                 ))
         },
         popExitTransition = {
             slideOutHorizontally(
                 animationSpec = tween(
-                    durationMillis = SHARED_AXIS_DURATION_MILLIS,
-                    easing = FastOutSlowInEasing,
+                    durationMillis = AppMotion.NAV,
+                    easing = AppMotion.standardEasing,
                 ),
                 targetOffsetX = { fullWidth -> fullWidth / 8 },
             ) + fadeOut(animationSpec = tween(
-                    durationMillis = SHARED_AXIS_DURATION_MILLIS,
-                    easing = FastOutSlowInEasing,
+                    durationMillis = AppMotion.NAV,
+                    easing = AppMotion.standardEasing,
                 ))
         },
     ) {
@@ -182,19 +180,19 @@ private fun HundredGamesNavHost(
         }
 
         composable<GameRoute>(
-            enterTransition = { fadeIn(animationSpec = tween(120)) },
-            exitTransition = { fadeOut(animationSpec = tween(90)) },
+            enterTransition = { fadeIn(animationSpec = tween(AppMotion.FAST)) },
+            exitTransition = { fadeOut(animationSpec = tween(AppMotion.INSTANT)) },
             popEnterTransition = {
-                fadeIn(animationSpec = tween(200)) +
+                fadeIn(animationSpec = tween(AppMotion.SCREEN_FADE)) +
                     scaleIn(
-                        animationSpec = tween(220, easing = FastOutSlowInEasing),
+                        animationSpec = tween(AppMotion.NAV, easing = AppMotion.standardEasing),
                         initialScale = 0.96f,
                     )
             },
             popExitTransition = {
-                fadeOut(animationSpec = tween(160)) +
+                fadeOut(animationSpec = tween(AppMotion.ENTER)) +
                     scaleOut(
-                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                        animationSpec = tween(AppMotion.NORMAL, easing = AppMotion.standardEasing),
                         targetScale = 0.98f,
                     )
             },

@@ -5,14 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.playbox.app.ui.components.AppTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -70,16 +69,10 @@ fun GameHostScreen(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                TopAppBar(
+                AppTopBar(
                     title = { Text(text = "游戏") },
-                    navigationIcon = {
-                        IconButton(onClick = onExit) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "返回游戏大厅",
-                            )
-                        }
-                    },
+                    onBack = onExit,
+                    backContentDescription = "返回大厅",
                 )
             },
         ) { innerPadding ->
@@ -91,6 +84,7 @@ fun GameHostScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
+                icon = Icons.Filled.Construction,
             )
         }
         return

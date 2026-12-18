@@ -1,6 +1,5 @@
 package com.playbox.app.games.fifteenpuzzle
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -46,6 +45,7 @@ import com.playbox.app.ui.components.game.GameReadyOverlay
 import com.playbox.app.ui.components.game.GameResultDialog
 import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameStatusItem
+import com.playbox.app.ui.theme.AppMotion
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -236,12 +236,12 @@ private fun FifteenPuzzleBoard(
                     key(value) {
                         val x by animateFloatAsState(
                             targetValue = (index % 4).toFloat(),
-                            animationSpec = tween(140, easing = FastOutSlowInEasing),
+                            animationSpec = tween(AppMotion.QUICK, easing = AppMotion.standardEasing),
                             label = "fifteen-x-$value",
                         )
                         val y by animateFloatAsState(
                             targetValue = (index / 4).toFloat(),
-                            animationSpec = tween(140, easing = FastOutSlowInEasing),
+                            animationSpec = tween(AppMotion.QUICK, easing = AppMotion.standardEasing),
                             label = "fifteen-y-$value",
                         )
                         Box(

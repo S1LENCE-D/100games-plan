@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.playbox.app.domain.model.GameInfo
+import com.playbox.app.ui.theme.tabularNumbers
 
 fun GameInfo.hasScore(score: Int): Boolean = score > 0
 
@@ -42,7 +43,7 @@ fun HighScoreBadge(
         Text(
             text = game.formatBestScore(score),
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.tabularNumbers(),
         )
     }
 }

@@ -1,15 +1,17 @@
 package com.playbox.app.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,11 +26,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -40,12 +45,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import com.playbox.app.ui.components.AppTopBarBrand
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -73,8 +74,17 @@ import com.playbox.app.domain.model.AchievementProgress
 import com.playbox.app.domain.model.GameCatalog
 import com.playbox.app.domain.model.GameId
 import com.playbox.app.ui.components.EmptyState
+import com.playbox.app.ui.components.AppSectionHeader
+import com.playbox.app.ui.components.AppSegmentedControl
+import com.playbox.app.ui.components.AppStat
+import com.playbox.app.ui.components.AppTextField
 import com.playbox.app.ui.components.GameCard
 import com.playbox.app.ui.components.SoftCard
+import com.playbox.app.ui.theme.AppContentWidth
+import com.playbox.app.ui.theme.AppSpacing
+import com.playbox.app.ui.theme.appGridColumns
+import com.playbox.app.ui.theme.appHorizontalPadding
+import com.playbox.app.ui.theme.isCompactAppWidth
 import kotlinx.coroutines.flow.Flow
 import com.playbox.app.ui.util.TrackScreen
 import com.playbox.app.diagnostics.TrackRecomposition
@@ -150,13 +160,9 @@ fun HomeScreen(
     TrackRecomposition("HomeScreen")
     var showAchievements by rememberSaveable { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
-    val columnCount = when {
-        configuration.screenWidthDp < 600 -> 2
-        configuration.screenWidthDp < 900 -> 3
-        configuration.screenWidthDp < 1200 -> 4
-        else -> 5
-    }
-    val horizontalContentPadding = if (configuration.screenWidthDp >= 600) 24.dp else 16.dp
+    val compactWidth = isCompactAppWidth()
+    val columnCount = appGridColumns(configuration.screenWidthDp, compactWidth)
+    val horizontalContentPadding = appHorizontalPadding(compactWidth)
     val gridState = rememberLazyGridState()
     ScrollProbe(screen = "首页") { gridState.isScrollInProgress }
     var lastFilterName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -176,15 +182,8 @@ fun HomeScreen(
         topBar = {
             TrackRecomposition("HomeTopBar")
             // 使用标准高度顶栏：标题紧贴系统栏下方，减少顶部空白，也降低首帧测量成本。
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "100Games Plan",
-                        style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
+            AppTopBarBrand(
+                title = "100Games Plan",
                 actions = {
                     IconButton(onClick = onSettingsClick) {
                         Icon(
@@ -212,18 +211,25 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         TrackRecomposition("HomeContent")
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columnCount),
+        Box(
             modifier = Modifier.fillMaxSize(),
-            state = gridState,
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columnCount),
+                modifier = Modifier
+                    .widthIn(max = AppContentWidth.Lobby)
+                    .fillMaxWidth()
+                    .fillMaxHeight(),
+                state = gridState,
             contentPadding = PaddingValues(
                 start = horizontalContentPadding,
-                top = innerPadding.calculateTopPadding() + 8.dp,
+                top = innerPadding.calculateTopPadding() + AppSpacing.sm,
                 end = horizontalContentPadding,
                 bottom = innerPadding.calculateBottomPadding() + 96.dp,
             ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
         ) {
             item(
                 key = "stats",
@@ -249,19 +255,12 @@ fun HomeScreen(
                 contentType = "search",
                 span = { GridItemSpan(maxLineSpan) },
             ) {
-                OutlinedTextField(
+                AppTextField(
                     value = uiState.query,
                     onValueChange = onQueryChange,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    singleLine = true,
-                    placeholder = { Text("搜索游戏、玩法或分区") },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
-                            contentDescription = null,
-                        )
-                    },
+                    placeholder = "搜索游戏、玩法或分区",
+                    leadingIcon = Icons.Filled.Search,
                     trailingIcon = {
                         if (uiState.query.isNotEmpty()) {
                             IconButton(onClick = { onQueryChange("") }) {
@@ -282,45 +281,19 @@ fun HomeScreen(
                 span = { GridItemSpan(maxLineSpan) },
             ) {
                 Column {
-                    Row(
+                    AppSectionHeader(
+                        title = "游戏库",
+                        count = uiState.games.size,
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Spacer(modifier = Modifier.height(AppSpacing.md))
+                    AppSegmentedControl(
+                        options = HomeFilter.entries,
+                        selectedOption = uiState.filter,
+                        onOptionSelected = onFilterSelected,
+                        optionLabel = { filter -> filter.label },
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "游戏库",
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            text = "${uiState.games.size} 款",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        HomeFilter.entries.forEachIndexed { index, filter ->
-                            SegmentedButton(
-                                selected = uiState.filter == filter,
-                                onClick = { onFilterSelected(filter) },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = HomeFilter.entries.size,
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp),
-                                icon = {},
-                                label = {
-                                    Text(
-                                        text = filter.label,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                },
-                            )
-                        }
-                    }
+                    )
                 }
             }
 
@@ -357,6 +330,12 @@ fun HomeScreen(
                                     onFilterSelected(HomeFilter.ALL)
                                 }
                             },
+                            icon = when {
+                                uiState.query.isNotBlank() -> Icons.Filled.Search
+                                uiState.filter == HomeFilter.FAVORITES -> Icons.Filled.FavoriteBorder
+                                uiState.filter == HomeFilter.RECENT -> Icons.Filled.History
+                                else -> Icons.Filled.SportsEsports
+                            },
                         )
                     }
                 }
@@ -368,7 +347,7 @@ fun HomeScreen(
                             contentType = "section",
                             span = { GridItemSpan(maxLineSpan) },
                         ) {
-                            SectionHeader(
+                            AppSectionHeader(
                                 title = section.title,
                                 count = section.games.size,
                             )
@@ -391,6 +370,7 @@ fun HomeScreen(
                 }
             }
         }
+        }
     }
 
     if (showAchievements) {
@@ -402,31 +382,10 @@ fun HomeScreen(
 }
 
 @Composable
-private fun SectionHeader(title: String, count: Int) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = "$count 款",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
 private fun NearbyEntryCard(onClick: () -> Unit) {
     SoftCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
@@ -440,7 +399,7 @@ private fun NearbyEntryCard(onClick: () -> Unit) {
                     modifier = Modifier.padding(10.dp),
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(AppSpacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = "附近联机", style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -469,7 +428,7 @@ private fun HomeStatsCard(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Column(modifier = Modifier.padding(AppSpacing.xl)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -479,7 +438,7 @@ private fun HomeStatsCard(
                         text = "欢迎来到 100Games Plan",
                         style = MaterialTheme.typography.titleLarge,
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.xs))
                     Text(
                         text = "100游戏计划 · 小游戏合集，持续更新。",
                         style = MaterialTheme.typography.bodyMedium,
@@ -492,20 +451,20 @@ private fun HomeStatsCard(
                     modifier = Modifier.size(32.dp),
                 )
             }
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             Row(modifier = Modifier.fillMaxWidth()) {
-                StatMetric(
+                AppStat(
                     value = uiState.totalPlays.toString(),
-                    label = "总游玩次数",
+                    label = "游玩次数",
                     modifier = Modifier.weight(1f),
                 )
-                StatMetric(
+                AppStat(
                     value = "${uiState.unlockedAchievementCount}/${uiState.achievements.size}",
                     label = "已解锁成就",
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.lg))
             LinearProgressIndicator(
                 progress = { uiState.achievementFraction },
                 modifier = Modifier
@@ -515,7 +474,7 @@ private fun HomeStatsCard(
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = LocalContentColor.current.copy(alpha = 0.18f),
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.md))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -536,26 +495,6 @@ private fun HomeStatsCard(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun StatMetric(
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = LocalContentColor.current.copy(alpha = 0.72f),
-        )
     }
 }
 
@@ -582,13 +521,13 @@ private fun AchievementSheet(
                 text = "成就",
                 style = MaterialTheme.typography.headlineSmall,
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xs))
             Text(
                 text = "已解锁 $unlockedCount/${achievements.size}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.lg))
             LinearProgressIndicator(
                 progress = {
                     if (achievements.isEmpty()) 0f else unlockedCount.toFloat() / achievements.size
@@ -600,7 +539,7 @@ private fun AchievementSheet(
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.lg))
             achievements.forEachIndexed { index, progress ->
                 if (index > 0) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -650,14 +589,14 @@ private fun AchievementRow(progress: AchievementProgress) {
                 text = progress.achievement.title,
                 style = MaterialTheme.typography.titleMedium,
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xs))
             Text(
                 text = progress.achievement.description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(AppSpacing.md))
         Text(
             text = if (unlocked) "已解锁" else "${progress.current}/${progress.target}",
             style = MaterialTheme.typography.labelMedium,

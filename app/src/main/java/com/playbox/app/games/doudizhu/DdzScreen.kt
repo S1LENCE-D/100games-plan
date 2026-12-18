@@ -1,5 +1,9 @@
 package com.playbox.app.games.doudizhu
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
@@ -28,10 +31,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
@@ -43,12 +44,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.playbox.app.ui.theme.GameTextStyles
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.AppContainer
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameButtonContent
@@ -117,7 +121,7 @@ fun DdzRouteScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = GameShapes.Card,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     Column(
@@ -265,7 +269,7 @@ private fun Opponents(state: DdzUiState) {
             val bidding = state.currentBidder == player && state.phase == DdzPhase.BIDDING
             Surface(
                 modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
+                shape = GameShapes.CardLarge,
                 color = if (current || bidding) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                 border = if (current || bidding) BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary) else null,
             ) {
@@ -397,7 +401,8 @@ private fun BidControls(state: DdzUiState, onBid: (Int) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        OutlinedButton(
+        AppButton(
+            variant = AppButtonVariant.Secondary,
             onClick = { onBid(0) },
             enabled = state.currentBidder == 0 && !state.isAiThinking,
             modifier = Modifier
@@ -406,7 +411,7 @@ private fun BidControls(state: DdzUiState, onBid: (Int) -> Unit) {
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
         ) { GameButtonContent(Icons.Filled.Clear, "不叫") }
         for (points in 1..3) {
-            Button(
+            AppButton(
                 onClick = { onBid(points) },
                 enabled = state.currentBidder == 0 && !state.isAiThinking && points > state.highestBid,
                 modifier = Modifier
@@ -429,21 +434,23 @@ private fun PlayControls(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedButton(
+        AppButton(
+            variant = AppButtonVariant.Secondary,
             onClick = onHint,
             enabled = state.humanTurn && !state.isAiThinking,
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 48.dp),
         ) { GameButtonContent(Icons.Filled.Info, "提示") }
-        OutlinedButton(
+        AppButton(
+            variant = AppButtonVariant.Secondary,
             onClick = onPass,
             enabled = state.canPass && !state.isAiThinking,
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 48.dp),
         ) { GameButtonContent(Icons.Filled.Clear, "不要") }
-        Button(
+        AppButton(
             onClick = onPlay,
             enabled = state.humanTurn && !state.isAiThinking && state.selectedCombo != null,
             modifier = Modifier
@@ -464,33 +471,32 @@ internal fun DdzCardView(
     val width = if (small) 38.dp else 52.dp
     val height = if (small) 54.dp else 74.dp
     val red = card.suit == DdzSuit.HEART || card.suit == DdzSuit.DIAMOND || card.rank == 17
-    val textColor = if (red) Color(0xFFC62828) else Color(0xFF17191E)
+    val textColor = if (red) GameColors.DdzCardRed else GameColors.DdzCardInk
     Surface(
         modifier = Modifier
             .width(width)
             .height(height)
             .offset(y = if (selected) (-10).dp else 0.dp)
-            .clickable(enabled = enabled, onClick = onClick),
-        shape = RoundedCornerShape(6.dp),
-        color = Color(0xFFF6F0E5),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        shape = GameShapes.CardTiny,
+        color = GameColors.DdzCardFace,
         border = BorderStroke(
             width = if (selected) 2.dp else 1.dp,
-            color = if (selected) MaterialTheme.colorScheme.tertiary else Color(0xFF6D6254),
+            color = if (selected) MaterialTheme.colorScheme.tertiary else GameColors.DdzCardEdge,
         ),
     ) {
         Box(Modifier.fillMaxSize()) {
             Text(
                 text = card.rankLabel(),
                 color = textColor,
-                fontSize = if (small) 12.sp else 15.sp,
-                fontWeight = FontWeight.Bold,
+                style = if (small) GameTextStyles.cardRankSmall else GameTextStyles.cardRank,
                 modifier = Modifier.padding(start = 3.dp, top = 2.dp),
             )
             if (!card.isJoker) {
                 Text(
                     text = card.suitLabel(),
                     color = textColor,
-                    fontSize = if (small) 11.sp else 14.sp,
+                    style = if (small) GameTextStyles.cardSuitSmall else GameTextStyles.cardSuit,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 4.dp, bottom = 2.dp),
@@ -499,8 +505,7 @@ internal fun DdzCardView(
                 Text(
                     text = if (card.rank == 17) "大" else "小",
                     color = textColor,
-                    fontSize = if (small) 12.sp else 16.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = if (small) GameTextStyles.jokerSmall else GameTextStyles.joker,
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
@@ -516,16 +521,15 @@ internal fun CardBack(small: Boolean = false) {
         modifier = Modifier
             .width(width)
             .height(height),
-        shape = RoundedCornerShape(6.dp),
-        color = Color(0xFF252833),
+        shape = GameShapes.CardTiny,
+        color = GameColors.DdzCardBack,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = "斗",
-                color = Color(0xFFE1B96A),
-                fontWeight = FontWeight.Bold,
-                fontSize = if (small) 12.sp else 16.sp,
+                color = GameColors.DdzCardBackGold,
+                style = if (small) GameTextStyles.cardBackSmall else GameTextStyles.cardBack,
             )
         }
     }

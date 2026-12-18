@@ -44,7 +44,11 @@ class SettingsViewModel(
     }
 
     fun setColorPalette(palette: AppColorPalette) {
-        launchWrite { settingsRepository.setColorPalette(palette) }
+        launchWrite {
+            settingsRepository.setColorPalette(palette)
+            // The settings copy promises that choosing a palette disables dynamic color.
+            settingsRepository.setDynamicColorEnabled(false)
+        }
     }
 
     fun setSoundEnabled(enabled: Boolean) {

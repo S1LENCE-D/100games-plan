@@ -1,5 +1,9 @@
 package com.playbox.app.ui.screens.nearby
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -15,11 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,7 @@ import com.playbox.app.games.gomoku.GOMOKU_BLACK
 import com.playbox.app.games.gomoku.GOMOKU_BOARD_SIZE
 import com.playbox.app.games.gomoku.GOMOKU_WHITE
 import com.playbox.app.games.nearby.NearbyUiState
+import com.playbox.app.ui.theme.GameColors
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -65,7 +67,7 @@ internal fun NearbyGomokuContent(
             Box(
                 modifier = Modifier
                     .size(boardSize)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(GameShapes.Board)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow),
             ) {
                 GomokuOnlineBoard(state, localTurn, onCell, Modifier.fillMaxSize())
@@ -75,7 +77,7 @@ internal fun NearbyGomokuContent(
                 Spacer(modifier = Modifier.height(8.dp))
                 GomokuStatus(game, localMark, localTurn, state.isHost, onNext)
                 Spacer(modifier = Modifier.height(4.dp))
-                TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+                AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
                     Text("退出游戏")
                 }
             }
@@ -89,7 +91,7 @@ internal fun NearbyGomokuContent(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(GameShapes.Board)
             .background(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         GomokuOnlineBoard(
@@ -102,7 +104,7 @@ internal fun NearbyGomokuContent(
     Spacer(modifier = Modifier.height(12.dp))
     GomokuStatus(game, localMark, localTurn, state.isHost, onNext)
     Spacer(modifier = Modifier.height(4.dp))
-    TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+    AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
         Text("退出游戏")
     }
 }
@@ -132,7 +134,7 @@ private fun GomokuStatus(
     if (game.isGameOver) {
         Spacer(modifier = Modifier.height(10.dp))
         if (isHost) {
-            Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+            AppButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
                 Text("下一轮")
             }
         } else {
@@ -156,8 +158,8 @@ private fun GomokuOnlineBoard(
 ) {
     val game = state.gomoku
     val lineColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
-    val blackStone = Color(0xFF0A0D12)
-    val whiteStone = Color(0xFFF2EEE4)
+    val blackStone = GameColors.StoneBlack
+    val whiteStone = GameColors.StoneWhite
     val accent = MaterialTheme.colorScheme.tertiary
     Canvas(
         modifier = modifier.pointerInput(enabled, game.board) {

@@ -406,15 +406,6 @@ internal val BerryDark = darkColorScheme(
     surfaceContainerHighest = Color(0xFF3A3337),
 )
 
-internal val AppColorPalette.seedColor: Color
-    get() = when (this) {
-        AppColorPalette.BRAND -> Color(0xFF6750A4)
-        AppColorPalette.OCEAN -> Color(0xFF0061A4)
-        AppColorPalette.FOREST -> Color(0xFF386A20)
-        AppColorPalette.SUNSET -> Color(0xFF9A4600)
-        AppColorPalette.BERRY -> Color(0xFF8E4585)
-    }
-
 internal fun AppColorPalette.lightScheme(): ColorScheme = when (this) {
     AppColorPalette.BRAND -> BrandLight
     AppColorPalette.OCEAN -> OceanLight

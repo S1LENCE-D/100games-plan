@@ -1,5 +1,7 @@
 package com.playbox.app.games.liquidsort
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,8 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameButtonContent
 import com.playbox.app.ui.components.game.GameContentContainer
@@ -64,18 +65,7 @@ private val LiquidHelp = listOf(
     "关卡越高基础分越高，步数也会按比例提高本关得分；高分是各关累计总分。",
 )
 
-private val LiquidPalette = listOf(
-    Color(0xFFE45B78),
-    Color(0xFFF2C14E),
-    Color(0xFF43B581),
-    Color(0xFF4B8BE5),
-    Color(0xFFB26AD4),
-    Color(0xFFE8834A),
-    Color(0xFF49B6C9),
-    Color(0xFFD56A9A),
-    Color(0xFF8A9A5B),
-    Color(0xFF7A78D6),
-)
+private val LiquidPalette = GameColors.LiquidPalette
 
 @Composable
 fun LiquidSortRouteScreen(
@@ -167,7 +157,8 @@ fun LiquidSortRouteScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    OutlinedButton(
+                    AppButton(
+                        variant = AppButtonVariant.Secondary,
                         onClick = viewModel::undo,
                         enabled = state.canUndo && !state.isSolved,
                         modifier = Modifier
@@ -176,7 +167,8 @@ fun LiquidSortRouteScreen(
                     ) {
                         GameButtonContent(Icons.Filled.KeyboardArrowLeft, "撤回")
                     }
-                    FilledTonalButton(
+                    AppButton(
+                        variant = AppButtonVariant.Tonal,
                         onClick = viewModel::restart,
                         modifier = Modifier
                             .weight(1f)

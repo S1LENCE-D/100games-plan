@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +45,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.components.AppTopBar
+import com.playbox.app.ui.theme.AppElevation
 import org.json.JSONTokener
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -135,16 +135,10 @@ fun EatcatRouteScreen(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            AppTopBar(
                 title = { Text(text = "吃掉小猫猫 · 网页版") },
-                navigationIcon = {
-                    IconButton(onClick = onExit) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回游戏大厅",
-                        )
-                    }
-                },
+                onBack = onExit,
+                backContentDescription = "返回大厅",
                 actions = {
                     IconButton(onClick = { webView.reload() }) {
                         Icon(
@@ -179,7 +173,7 @@ private fun EatcatHud(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
+        tonalElevation = AppElevation.subtle,
     ) {
         Column(
             modifier = Modifier
@@ -201,7 +195,7 @@ private fun EatcatHud(
                 HudMetric(label = "按键命中", value = state.keyHits.toString())
                 HudMetric(label = "行命中", value = state.rowHits.toString())
                 HudMetric(label = "失误", value = state.errors.toString())
-                HudMetric(label = "本机最佳", value = bestScore.toString())
+                HudMetric(label = "本机最高", value = bestScore.toString())
                 HudMetric(
                     label = "模式",
                     value = "${state.keyCount}K · ${state.pattern.take(12).ifBlank { "等待网页" }}",

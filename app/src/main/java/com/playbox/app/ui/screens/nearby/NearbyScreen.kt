@@ -27,10 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Search
@@ -46,21 +43,13 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,9 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -94,7 +81,18 @@ import com.playbox.app.games.nearby.RouletteEngine
 import com.playbox.app.games.nearby.RoulettePull
 import com.playbox.app.games.nearby.RpsChoice
 import com.playbox.app.games.nearby.RpsOutcome
+import com.playbox.app.ui.components.AppIconBadge
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
+import com.playbox.app.ui.components.AppStatusBanner
+import com.playbox.app.ui.components.AppStatusPill
+import com.playbox.app.ui.components.AppTextField
+import com.playbox.app.ui.components.AppTopBar
 import com.playbox.app.ui.components.SoftCard
+import com.playbox.app.ui.theme.AppContentWidth
+import com.playbox.app.ui.theme.AppScreenContainer
+import com.playbox.app.ui.theme.AppSpacing
+import com.playbox.app.ui.theme.LocalAppStatusColors
 import com.playbox.app.ui.util.TrackScreen
 
 private enum class NearbyExitMode {
@@ -189,16 +187,10 @@ fun NearbyRouteScreen(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            AppTopBar(
                 title = { Text(text = "附近联机") },
-                navigationIcon = {
-                    IconButton(onClick = requestBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回大厅",
-                        )
-                    }
-                },
+                onBack = requestBack,
+                backContentDescription = "返回大厅",
             )
         },
     ) { innerPadding ->
@@ -212,27 +204,19 @@ fun NearbyRouteScreen(
             else -> false
         }
         val lobbyScrollState = rememberScrollState()
-        Column(
+        AppScreenContainer(
+            maxWidth = AppContentWidth.Lobby,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .then(
-                    if (scrollLobby) {
-                        Modifier.verticalScroll(lobbyScrollState)
-                    } else {
-                        Modifier
-                    },
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(vertical = AppSpacing.md),
+            scrollState = lobbyScrollState.takeIf { scrollLobby },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             uiState.error?.let { error ->
-                Text(
+                AppStatusBanner(
                     text = error,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.padding(bottom = AppSpacing.sm),
                 )
             }
 
@@ -246,14 +230,17 @@ fun NearbyRouteScreen(
                     title = "蓝牙未开启",
                     message = "开启蓝牙后，才能广播或搜索附近的 100Games 房间。",
                 ) {
-                    Button(
+                    AppButton(
                         onClick = {
                             runCatching {
                                 context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
                             }
                         },
                     ) { Text(text = "打开蓝牙设置") }
-                    TextButton(onClick = { bluetoothEnabled = adapter?.isEnabled == true }) {
+                    AppButton(
+                        onClick = { bluetoothEnabled = adapter?.isEnabled == true },
+                        variant = AppButtonVariant.Text,
+                    ) {
                         Text(text = "已开启，重新检查")
                     }
                 }
@@ -262,7 +249,7 @@ fun NearbyRouteScreen(
                     title = "需要蓝牙权限",
                     message = "附近联机使用蓝牙扫描和广播发现朋友设备；不会上传位置或游戏内容。",
                 ) {
-                    Button(onClick = { permissionLauncher.launch(requiredPermissions) }) {
+                    AppButton(onClick = { permissionLauncher.launch(requiredPermissions) }) {
                         Text(text = "授予蓝牙权限")
                     }
                 }
@@ -315,7 +302,7 @@ fun NearbyRouteScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xxl))
         }
     }
     val mode = exitMode
@@ -333,7 +320,7 @@ fun NearbyRouteScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                AppButton(
                     onClick = {
                         exitMode = null
                         when (mode) {
@@ -344,12 +331,16 @@ fun NearbyRouteScreen(
                             NearbyExitMode.LEAVE_GAME -> viewModel.leaveGame()
                         }
                     },
+                    variant = AppButtonVariant.Text,
                 ) {
                     Text("退出")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { exitMode = null }) {
+                AppButton(
+                    onClick = { exitMode = null },
+                    variant = AppButtonVariant.Text,
+                ) {
                     Text("取消")
                 }
             },
@@ -527,10 +518,10 @@ private fun NearbyLobby(
         message = "通过蓝牙低功耗广播配对，不需要联网。联机内容只用于本局游戏同步。",
     )
     Spacer(modifier = Modifier.height(16.dp))
-    OutlinedTextField(
+    AppTextField(
         value = state.roomName,
         onValueChange = onRoomNameChange,
-        label = { Text(text = "房间名称") },
+        label = "房间名称",
         supportingText = {
             Column {
                 Text(text = "创建房间时显示给附近玩家，最多 8 个字符")
@@ -584,21 +575,15 @@ private fun ScanContent(
                 .padding(vertical = 4.dp),
         ) {
             Row(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(AppSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Person,
-                        contentDescription = null,
-                        modifier = Modifier.padding(10.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
+                AppIconBadge(
+                    icon = Icons.Filled.Person,
+                    size = 44.dp,
+                    iconSize = 24.dp,
+                )
+                Spacer(modifier = Modifier.width(AppSpacing.md))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = peer.name, style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -616,12 +601,20 @@ private fun ScanContent(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedButton(onClick = onRescan, modifier = Modifier.weight(1f)) {
+        AppButton(
+            onClick = onRescan,
+            variant = AppButtonVariant.Secondary,
+            modifier = Modifier.weight(1f),
+        ) {
             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text(text = "重新扫描")
         }
-        TextButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
+        AppButton(
+            onClick = onCancel,
+            variant = AppButtonVariant.Text,
+            modifier = Modifier.weight(1f),
+        ) {
             Text(text = "取消")
         }
     }
@@ -635,7 +628,7 @@ private fun WaitingCard(
 ) {
     InfoCard(title = title, message = message, showProgress = true)
     Spacer(modifier = Modifier.height(12.dp))
-    TextButton(onClick = onCancel) { Text(text = "取消") }
+    AppButton(onClick = onCancel, variant = AppButtonVariant.Text) { Text(text = "取消") }
 }
 
 @Composable
@@ -774,7 +767,7 @@ private fun ConnectedLobby(
         )
     }
     Spacer(modifier = Modifier.height(12.dp))
-    TextButton(onClick = onDisconnect) { Text(text = "断开连接") }
+    AppButton(onClick = onDisconnect, variant = AppButtonVariant.Text) { Text(text = "断开连接") }
 }
 
 @Composable
@@ -795,8 +788,9 @@ private fun RpsContent(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         RpsChoice.entries.forEach { choice ->
-            FilledTonalButton(
+            AppButton(
                 onClick = { onChoice(choice) },
+                variant = AppButtonVariant.Tonal,
                 enabled = rps.localChoice == null && rps.outcome == null,
                 modifier = Modifier
                     .weight(1f)
@@ -845,11 +839,15 @@ private fun RpsContent(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+        AppButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
             Text(text = "再来一局")
         }
     }
-    TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+    AppButton(
+        onClick = onDisconnect,
+        variant = AppButtonVariant.Text,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Text(text = "断开连接")
     }
 }
@@ -862,7 +860,7 @@ private fun RpsChoicePanel(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -946,7 +944,7 @@ private fun RouletteContent(
         modifier = Modifier.fillMaxWidth(),
     )
     Spacer(modifier = Modifier.height(16.dp))
-    Button(
+    AppButton(
         onClick = onPull,
         enabled = !roulette.isOver && myTurn && !roulette.waiting,
         modifier = Modifier
@@ -958,7 +956,11 @@ private fun RouletteContent(
     if (roulette.isOver) {
         Spacer(modifier = Modifier.height(8.dp))
         if (state.isHost) {
-            OutlinedButton(onClick = onRematch, modifier = Modifier.fillMaxWidth()) {
+            AppButton(
+                onClick = onRematch,
+                variant = AppButtonVariant.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(text = "再来一局")
             }
         } else {
@@ -971,7 +973,11 @@ private fun RouletteContent(
             )
         }
     }
-    TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+    AppButton(
+        onClick = onDisconnect,
+        variant = AppButtonVariant.Text,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Text(text = "断开连接")
     }
 }
@@ -981,10 +987,17 @@ private fun SignalQualityChip(
     quality: NearbySignalQuality,
     rssi: Int?,
 ) {
-    val color = when (quality) {
-        NearbySignalQuality.GOOD -> Color(0xFF4CAF50)
-        NearbySignalQuality.FAIR -> Color(0xFFFFB300)
-        NearbySignalQuality.POOR -> Color(0xFFE53935)
+    val statusColors = LocalAppStatusColors.current
+    val containerColor = when (quality) {
+        NearbySignalQuality.GOOD -> statusColors.successContainer
+        NearbySignalQuality.FAIR -> statusColors.warningContainer
+        NearbySignalQuality.POOR -> statusColors.dangerContainer
+        NearbySignalQuality.UNKNOWN -> MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = when (quality) {
+        NearbySignalQuality.GOOD -> statusColors.onSuccessContainer
+        NearbySignalQuality.FAIR -> statusColors.onWarningContainer
+        NearbySignalQuality.POOR -> statusColors.onDangerContainer
         NearbySignalQuality.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val label = when (quality) {
@@ -993,39 +1006,14 @@ private fun SignalQualityChip(
         NearbySignalQuality.POOR -> "信号较差"
         NearbySignalQuality.UNKNOWN -> "信号检测中"
     }
-    Surface(
-        color = color.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(50),
+    AppStatusPill(
+        label = label,
+        icon = Icons.Filled.SignalCellularAlt,
+        trailingText = rssi?.let { "$it dBm" },
+        containerColor = containerColor,
+        contentColor = contentColor,
         modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.SignalCellularAlt,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(7.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = color,
-                fontWeight = FontWeight.SemiBold,
-            )
-            rssi?.let {
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "$it dBm",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
+    )
 }
 
 @Composable

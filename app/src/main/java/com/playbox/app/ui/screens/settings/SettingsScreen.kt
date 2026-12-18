@@ -4,9 +4,9 @@ import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,45 +14,32 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.border
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,10 +48,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -74,10 +61,25 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
 import com.playbox.app.BuildConfig
+import com.playbox.app.ui.components.AppConfirmDialog
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
+import com.playbox.app.ui.components.AppIconBadge
+import com.playbox.app.ui.components.AppRadioRow
+import com.playbox.app.ui.components.AppSectionHeader
+import com.playbox.app.ui.components.AppSwitchRow
+import com.playbox.app.ui.components.AppTopBar
 import com.playbox.app.ui.components.SoftCard
+import com.playbox.app.ui.theme.AppContentWidth
+import com.playbox.app.ui.theme.AppControlSize
+import com.playbox.app.ui.theme.AppScreenContainer
+import com.playbox.app.ui.theme.AppSpacing
 import com.playbox.app.domain.model.AppColorPalette
 import com.playbox.app.domain.model.ThemeMode
-import com.playbox.app.ui.theme.seedColor
+import com.playbox.app.ui.theme.AppMotion
+import com.playbox.app.ui.theme.LocalAppDarkTheme
+import com.playbox.app.ui.theme.darkScheme
+import com.playbox.app.ui.theme.lightScheme
 import com.playbox.app.ui.util.TrackScreen
 import com.playbox.app.diagnostics.TrackRecomposition
 import com.playbox.app.ui.util.ScrollProbe
@@ -152,42 +154,23 @@ fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TrackRecomposition("SettingsTopBar")
-            TopAppBar(
+            AppTopBar(
                 title = { Text(text = "设置") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回游戏大厅",
-                        )
-                    }
-                },
+                onBack = onBack,
+                backContentDescription = "返回大厅",
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
         TrackRecomposition("SettingsContent")
-        Box(
+        AppScreenContainer(
+            maxWidth = AppContentWidth.Settings,
+            scrollState = scrollState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentAlignment = Alignment.TopCenter,
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 760.dp)
-                    .fillMaxWidth()
-                    .fillMaxHeight()
-                    .verticalScroll(scrollState)
-                    .padding(
-                        horizontal = if (LocalConfiguration.current.screenWidthDp >= 600) {
-                            24.dp
-                        } else {
-                            16.dp
-                        },
-                    ),
-            ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
             SettingsSectionTitle(text = "外观")
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -195,7 +178,7 @@ fun SettingsScreen(
                 ThemeMode.entries.forEachIndexed { index, mode ->
                     if (index > 0) {
                         HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            modifier = Modifier.padding(horizontal = AppSpacing.lg),
                             color = MaterialTheme.colorScheme.outlineVariant,
                         )
                     }
@@ -207,7 +190,7 @@ fun SettingsScreen(
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = AppSpacing.lg),
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
                     ToggleSettingRow(
@@ -223,7 +206,7 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             SettingsSectionTitle(text = "自定义调色板")
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -235,7 +218,7 @@ fun SettingsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             SettingsSectionTitle(text = "声音与触感")
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -247,7 +230,7 @@ fun SettingsScreen(
                     onCheckedChange = onSoundEnabledChanged,
                 )
                 HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = AppSpacing.lg),
                     color = MaterialTheme.colorScheme.outlineVariant,
                 )
                 ToggleSettingRow(
@@ -258,45 +241,46 @@ fun SettingsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             SettingsSectionTitle(text = "交互")
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 ToggleSettingRow(
-                    title = "预见性返回手势",
+                    title = "返回手势预览",
                     description = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        "关闭后返回立即执行，不显示手势预测预览"
+                        "滑动返回时预览上一页；关闭后立即返回"
                     } else {
-                        "当前系统低于 Android 13，不支持预见性返回"
+                        "当前系统低于 Android 13，不支持返回手势预览"
                     },
                     checked = uiState.settings.predictiveBackEnabled,
                     onCheckedChange = onPredictiveBackChanged,
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             SettingsSectionTitle(text = "游戏记录")
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
                 ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(AppSpacing.lg)) {
                     Text(
                         text = "清除本机数据",
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.xs))
                     Text(
-                        text = "删除全部游戏的最高分、游玩次数、收藏和最近记录。主题与声音设置会保留。",
+                        text = "删除全部游戏的本机最高分、游玩次数、收藏和最近记录。主题与声音设置会保留。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    FilledTonalButton(
+                    Spacer(modifier = Modifier.height(AppSpacing.lg))
+                    AppButton(
                         onClick = { showClearConfirmation = true },
+                        variant = AppButtonVariant.Tonal,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp),
+                            .heightIn(min = AppControlSize.minTouch),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -307,64 +291,53 @@ fun SettingsScreen(
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(AppSpacing.sm))
                         Text(text = "清空所有游戏记录")
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             SettingsSectionTitle(text = "诊断")
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
                 ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(AppSpacing.lg)) {
                     Text(
                         text = "运行日志",
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.xs))
                     Text(
                         text = "记录掉帧、异常和页面切换。遇到卡顿或报错时，可在这里复制诊断报告。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    FilledTonalButton(
+                    Spacer(modifier = Modifier.height(AppSpacing.lg))
+                    AppButton(
                         onClick = onOpenDiagnostics,
+                        variant = AppButtonVariant.Tonal,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp),
+                            .heightIn(min = AppControlSize.minTouch),
                     ) {
                         Text(text = "查看运行日志")
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             SettingsSectionTitle(text = "支持作者")
             SoftCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(role = Role.Button, onClick = onOpenDonation)
-                        .padding(16.dp),
+                        .padding(AppSpacing.lg),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Favorite,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(10.dp)
-                                .size(22.dp),
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
+                    AppIconBadge(icon = Icons.Filled.Favorite)
+                    Spacer(modifier = Modifier.width(AppSpacing.md))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "请作者喝杯咖啡",
@@ -384,7 +357,7 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             SettingsSectionTitle(text = "关于")
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -392,28 +365,15 @@ fun SettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(20.dp),
+                        .padding(AppSpacing.xl),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .size(24.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Star,
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
+                    AppIconBadge(
+                        icon = Icons.Filled.Star,
+                        size = 56.dp,
+                        iconSize = 24.dp,
+                    )
+                    Spacer(modifier = Modifier.height(AppSpacing.md))
                     Text(
                         text = "100Games Plan",
                         style = MaterialTheme.typography.titleLarge,
@@ -423,24 +383,24 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.sm))
                     Text(
                         text = "版本 ${BuildConfig.VERSION_NAME}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.md))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.md))
                     Text(
                         text = "使用 Kotlin、Jetpack Compose 与 Material 3 构建。Android 12 及以上支持壁纸动态取色；关闭动态取色或低版本系统时，使用所选的自定义调色板。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.md))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.md))
                     Text(
                         text = "开源协议：MIT License",
                         style = MaterialTheme.typography.labelLarge,
@@ -452,10 +412,13 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    TextButton(onClick = { uriHandler.openUri(REPO_URL) }) {
+                    AppButton(
+                        onClick = { uriHandler.openUri(REPO_URL) },
+                        variant = AppButtonVariant.Text,
+                    ) {
                         Text(text = "打开开源仓库")
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.xs))
                     Text(
                         text = "作者：@Eartecd",
                         style = MaterialTheme.typography.bodySmall,
@@ -482,7 +445,7 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.md))
             Text(
                 text = "所有游戏成绩仅保存在本机。",
                 style = MaterialTheme.typography.labelSmall,
@@ -490,44 +453,22 @@ fun SettingsScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(modifier = Modifier.height(24.dp))
-            }
+            Spacer(modifier = Modifier.height(AppSpacing.xxl))
         }
     }
 
     if (showClearConfirmation) {
-        AlertDialog(
-            onDismissRequest = { showClearConfirmation = false },
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.Warning,
-                    contentDescription = null,
-                )
+        AppConfirmDialog(
+            title = "清空所有游戏记录？",
+            text = "本机最高分、游玩次数、收藏与最近游玩记录将被永久删除，此操作无法撤销。",
+            confirmLabel = "清空",
+            onConfirm = {
+                showClearConfirmation = false
+                onClearRecords()
             },
-            title = { Text(text = "清空所有游戏记录？") },
-            text = {
-                Text(
-                    text = "最高分、游玩次数、收藏与最近游玩记录将被永久删除，此操作无法撤销。",
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showClearConfirmation = false
-                        onClearRecords()
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) {
-                    Text(text = "清空")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearConfirmation = false }) {
-                    Text(text = "取消")
-                }
-            },
+            onDismiss = { showClearConfirmation = false },
+            icon = Icons.Filled.Warning,
+            destructive = true,
         )
     }
 }
@@ -536,11 +477,14 @@ private const val REPO_URL = "https://github.com/S1LENCE-D/100games-plan"
 
 @Composable
 private fun SettingsSectionTitle(text: String) {
-    Text(
-        text = text,
+    AppSectionHeader(
+        title = text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+        titleColor = MaterialTheme.colorScheme.primary,
+        contentPadding = PaddingValues(
+            start = AppSpacing.xs,
+            bottom = AppSpacing.sm,
+        ),
     )
 }
 
@@ -550,12 +494,12 @@ private fun ColorPaletteChooser(
     dynamicColorEnabled: Boolean,
     onSelect: (AppColorPalette) -> Unit,
 ) {
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.padding(AppSpacing.lg)) {
         Text(
             text = "选择一套 Material 3 主题色调",
             style = MaterialTheme.typography.titleMedium,
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(AppSpacing.xs))
         Text(
             text = if (dynamicColorEnabled) {
                 "动态取色当前优先；点选调色板会自动关闭动态取色。"
@@ -565,9 +509,9 @@ private fun ColorPaletteChooser(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(AppSpacing.md))
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val gap = 4.dp
+            val gap = AppSpacing.xs
             val swatchSize = (((maxWidth - gap * 4) / 5f) * 0.62f)
                 .coerceIn(44.dp, 64.dp)
             Row(
@@ -596,23 +540,24 @@ private fun PaletteOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val previewScheme = if (LocalAppDarkTheme.current) palette.darkScheme() else palette.lightScheme()
     val borderColor by animateColorAsState(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.primary
         } else {
             MaterialTheme.colorScheme.outlineVariant
         },
-        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        animationSpec = tween(AppMotion.NORMAL, easing = AppMotion.standardEasing),
         label = "paletteBorder",
     )
     val borderWidth by animateDpAsState(
         targetValue = if (selected) 3.dp else 1.dp,
-        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        animationSpec = tween(AppMotion.NORMAL, easing = AppMotion.standardEasing),
         label = "paletteBorderWidth",
     )
     val swatchScale by animateFloatAsState(
         targetValue = if (selected) 1f else 0.94f,
-        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        animationSpec = tween(AppMotion.NORMAL, easing = AppMotion.standardEasing),
         label = "paletteScale",
     )
     Column(
@@ -624,7 +569,7 @@ private fun PaletteOption(
                 onClick = onClick,
                 role = Role.RadioButton,
             )
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .padding(horizontal = AppSpacing.xs, vertical = AppSpacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -638,9 +583,17 @@ private fun PaletteOption(
                 )
                 .padding(if (selected) 5.dp else 4.dp)
                 .clip(CircleShape)
-                .background(palette.seedColor),
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            previewScheme.primary,
+                            previewScheme.secondary,
+                            previewScheme.tertiary,
+                        ),
+                    ),
+                ),
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(AppSpacing.sm))
         Text(
             text = palette.displayName(),
             style = MaterialTheme.typography.labelSmall,
@@ -669,36 +622,12 @@ private fun ThemeModeRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .selectable(
-                selected = selected,
-                onClick = onClick,
-                role = Role.RadioButton,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = mode.title(),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = mode.description(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        RadioButton(
-            selected = selected,
-            onClick = null,
-        )
-    }
+    AppRadioRow(
+        title = mode.title(),
+        description = mode.description(),
+        selected = selected,
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -708,36 +637,12 @@ private fun ToggleSettingRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .toggleable(
-                value = checked,
-                onValueChange = onCheckedChange,
-                role = Role.Switch,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-        )
-    }
+    AppSwitchRow(
+        title = title,
+        description = description,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+    )
 }
 
 private fun ThemeMode.title(): String = when (this) {

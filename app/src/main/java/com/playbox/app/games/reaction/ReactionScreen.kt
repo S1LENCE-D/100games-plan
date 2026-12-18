@@ -1,5 +1,9 @@
 package com.playbox.app.games.reaction
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -13,12 +17,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,7 @@ import com.playbox.app.ui.components.game.GameReadyOverlay
 import com.playbox.app.ui.components.game.GameResultDialog
 import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameStatusItem
+import com.playbox.app.ui.theme.AppMotion
 
 private val ReactionHelpLines = listOf(
     "开始前跟随音频节拍点击，每小节 4 拍，第 4 拍为重音；共 4 轮采样。",
@@ -159,12 +161,12 @@ private fun ReactionCalibrationSurface(
     val scheme = MaterialTheme.colorScheme
     val pulseScale by animateFloatAsState(
         targetValue = if (state.calibrationPulse) 1.12f else 0.86f,
-        animationSpec = tween(90),
+        animationSpec = tween(AppMotion.INSTANT),
         label = "reaction-calibration-pulse",
     )
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(28.dp))
+            .clip(GameShapes.Pad)
             .background(scheme.surfaceContainerHigh)
             .clickable(onClick = onTap)
             .padding(28.dp),
@@ -225,7 +227,7 @@ private fun ReactionCalibrationSurface(
             }
             Spacer(modifier = Modifier.height(20.dp))
             if (state.calibrationComplete) {
-                Button(
+                AppButton(
                     onClick = onStart,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -233,11 +235,11 @@ private fun ReactionCalibrationSurface(
                 ) {
                     Text(text = "开始挑战")
                 }
-                TextButton(onClick = onRecalibrate) {
+                AppButton(variant = AppButtonVariant.Text, onClick = onRecalibrate) {
                     Text(text = "重新校准")
                 }
                 if (state.calibrationReused) {
-                    TextButton(onClick = onClear) {
+                    AppButton(variant = AppButtonVariant.Text, onClick = onClear) {
                         Text(text = "清除本机校准")
                     }
                 }
@@ -248,7 +250,7 @@ private fun ReactionCalibrationSurface(
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                TextButton(onClick = onSkip) {
+                AppButton(variant = AppButtonVariant.Text, onClick = onSkip) {
                     Text(text = "跳过校准")
                 }
             }
@@ -300,7 +302,7 @@ private fun ReactionSurface(
     }
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(28.dp))
+            .clip(GameShapes.Pad)
             .background(background)
             .clickable(onClick = onTap)
             .padding(28.dp),

@@ -1,5 +1,7 @@
 package com.playbox.app.games.tetris
 
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +24,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -392,7 +393,8 @@ private fun TetrisWideLayout(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FilledTonalButton(
+                        AppButton(
+                            variant = AppButtonVariant.Tonal,
                             onClick = onSoftDrop,
                             enabled = canControl,
                             modifier = Modifier
@@ -401,7 +403,8 @@ private fun TetrisWideLayout(
                         ) {
                             Text(text = "软降")
                         }
-                        FilledTonalButton(
+                        AppButton(
+                            variant = AppButtonVariant.Tonal,
                             onClick = onHardDrop,
                             enabled = canControl,
                             modifier = Modifier
@@ -481,7 +484,8 @@ private fun CompactTetrisControls(
             enabled = canControl,
             onClick = onSoftDrop,
         )
-        FilledTonalButton(
+        AppButton(
+            variant = AppButtonVariant.Tonal,
             onClick = onHardDrop,
             enabled = canControl,
             modifier = Modifier.size(buttonSize),

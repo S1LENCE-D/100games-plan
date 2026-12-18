@@ -1,5 +1,9 @@
 package com.playbox.app.ui.screens.nearby
 
+import com.playbox.app.ui.theme.GameShapes
+
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,11 +18,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import com.playbox.app.games.reversi.REVERSI_BLACK
 import com.playbox.app.games.reversi.REVERSI_EMPTY
 import com.playbox.app.games.reversi.REVERSI_SIZE
 import com.playbox.app.games.reversi.REVERSI_WHITE
+import com.playbox.app.ui.theme.GameColors
 
 @Composable
 internal fun NearbyReversiContent(
@@ -61,7 +63,7 @@ internal fun NearbyReversiContent(
             Box(
                 modifier = Modifier
                     .size(boardSize)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(GameShapes.Board)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow),
             ) {
                 ReversiOnlineBoard(state, localTurn, onCell, Modifier.fillMaxSize())
@@ -70,7 +72,7 @@ internal fun NearbyReversiContent(
                 InfoCard(title = "联机黑白棋", message = info)
                 Spacer(modifier = Modifier.height(8.dp))
                 ReversiStatus(game, localPlayer, localTurn, state.isHost, onNext)
-                TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+                AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
                     Text("退出游戏")
                 }
             }
@@ -84,14 +86,14 @@ internal fun NearbyReversiContent(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(GameShapes.Board)
             .background(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         ReversiOnlineBoard(state, localTurn, onCell, Modifier.fillMaxSize())
     }
     Spacer(modifier = Modifier.height(12.dp))
     ReversiStatus(game, localPlayer, localTurn, state.isHost, onNext)
-    TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
+    AppButton(variant = AppButtonVariant.Text, onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
         Text("退出游戏")
     }
 }
@@ -132,7 +134,7 @@ private fun ReversiStatus(
     if (game.isGameOver) {
         Spacer(modifier = Modifier.height(8.dp))
         if (isHost) {
-            Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text("下一轮") }
+            AppButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text("下一轮") }
         } else {
             Text(
                 text = "等待房主开始下一轮",
@@ -153,7 +155,7 @@ private fun ReversiOnlineBoard(
     modifier: Modifier = Modifier,
 ) {
     val game = state.reversi
-    val boardColor = Color(0xFF2F6B4F)
+    val boardColor = GameColors.ReversiFelt
     val lineColor = Color.Black.copy(alpha = 0.35f)
     val accent = MaterialTheme.colorScheme.tertiary
     Canvas(
@@ -190,7 +192,7 @@ private fun ReversiOnlineBoard(
                 val radius = cell * 0.38f
                 drawCircle(Color.Black.copy(alpha = 0.22f), radius, Offset(center.x + 1.2f, center.y + 2f))
                 drawCircle(
-                    if (player == REVERSI_BLACK) Color(0xFF11151D) else Color(0xFFF1EFE9),
+                    if (player == REVERSI_BLACK) GameColors.ReversiBlack else GameColors.ReversiWhite,
                     radius,
                     center,
                 )

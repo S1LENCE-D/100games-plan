@@ -1,5 +1,7 @@
 package com.playbox.app.games.simon
 
+import com.playbox.app.ui.theme.GameShapes
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.ui.components.game.ExitGameConfirmDialog
 import com.playbox.app.ui.components.game.GameButtonContent
 import com.playbox.app.ui.components.game.GameContentContainer
@@ -41,6 +43,7 @@ import com.playbox.app.ui.components.game.GameReadyOverlay
 import com.playbox.app.ui.components.game.GameResultDialog
 import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameStatusItem
+import com.playbox.app.ui.theme.AppElevation
 import kotlin.math.min
 
 private val SimonHelp = listOf(
@@ -58,17 +61,17 @@ private fun SimonColor.label(): String = when (this) {
 }
 
 private fun SimonColor.baseColor(): Color = when (this) {
-    SimonColor.GREEN -> Color(0xFF2E9A68)
-    SimonColor.RED -> Color(0xFFD5545D)
-    SimonColor.YELLOW -> Color(0xFFE3B94C)
-    SimonColor.BLUE -> Color(0xFF4E88C7)
+    SimonColor.GREEN -> GameColors.SimonGreen
+    SimonColor.RED -> GameColors.SimonRed
+    SimonColor.YELLOW -> GameColors.SimonYellow
+    SimonColor.BLUE -> GameColors.SimonBlue
 }
 
 private fun SimonColor.brightColor(): Color = when (this) {
-    SimonColor.GREEN -> Color(0xFF58D69A)
-    SimonColor.RED -> Color(0xFFF17780)
-    SimonColor.YELLOW -> Color(0xFFF6D978)
-    SimonColor.BLUE -> Color(0xFF84B7EF)
+    SimonColor.GREEN -> GameColors.SimonGreenBright
+    SimonColor.RED -> GameColors.SimonRedBright
+    SimonColor.YELLOW -> GameColors.SimonYellowBright
+    SimonColor.BLUE -> GameColors.SimonBlueBright
 }
 
 @Composable
@@ -280,9 +283,9 @@ private fun SimonPad(
         onClick = { onTap(color) },
         enabled = enabled,
         modifier = modifier.alpha(if (enabled || active) 1f else 0.72f),
-        shape = RoundedCornerShape(28.dp),
+        shape = GameShapes.Pad,
         color = base,
-        tonalElevation = if (active) 8.dp else 2.dp,
+        tonalElevation = if (active) AppElevation.active else AppElevation.raised,
         border = if (wrong) BorderStroke(4.dp, Color.White) else null,
     ) {
         Box(

@@ -3,9 +3,9 @@ package com.playbox.app.ui.screens.gamedetail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,39 +13,41 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.ui.components.AppSectionHeader
+import com.playbox.app.ui.components.AppButton
+import com.playbox.app.ui.components.AppButtonVariant
+import com.playbox.app.ui.components.AppChip
+import com.playbox.app.ui.components.AppTopBar
 import com.playbox.app.ui.components.SoftCard
+import com.playbox.app.ui.theme.AppContentWidth
+import com.playbox.app.ui.theme.AppControlSize
+import com.playbox.app.ui.theme.AppScreenContainer
+import com.playbox.app.ui.theme.AppSpacing
 import com.playbox.app.domain.model.GameId
 import com.playbox.app.domain.model.GameInfo
 import com.playbox.app.games.GameRegistry
@@ -120,16 +122,10 @@ fun GameDetailScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TrackRecomposition("GameDetailTopBar")
-            TopAppBar(
+            AppTopBar(
                 title = { Text(text = "游戏详情") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "返回游戏大厅",
-                        )
-                    }
-                },
+                onBack = onBack,
+                backContentDescription = "返回大厅",
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -139,68 +135,56 @@ fun GameDetailScreen(
         if (game == null) {
             EmptyState(
                 title = "找不到这款游戏",
-                message = "它可能已经下架，返回游戏大厅看看其他游戏吧。",
+                message = "它可能已经下架，返回大厅看看其他游戏吧。",
                 actionLabel = "返回大厅",
                 onAction = onBack,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
+                icon = Icons.Filled.SearchOff,
             )
             return@Scaffold
         }
 
-        Box(
+        AppScreenContainer(
+            maxWidth = AppContentWidth.Detail,
+            scrollState = scrollState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentAlignment = Alignment.TopCenter,
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 840.dp)
-                    .fillMaxWidth()
-                    .fillMaxHeight()
-                    .verticalScroll(scrollState)
-                    .padding(
-                        horizontal = if (LocalConfiguration.current.screenWidthDp >= 600) {
-                            32.dp
-                        } else {
-                            16.dp
-                        },
-                    ),
-            ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
             GameHero(
                 game = game,
                 isFavorite = uiState.isFavorite,
                 onToggleFavorite = onToggleFavorite,
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             GameStatsCard(uiState = uiState, game = game)
-            Spacer(modifier = Modifier.height(20.dp))
-            Text(
-                text = "玩法规则",
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
+            AppSectionHeader(
+                title = "玩法规则",
                 style = MaterialTheme.typography.titleLarge,
+                contentPadding = PaddingValues(bottom = AppSpacing.md),
             )
-            Spacer(modifier = Modifier.height(12.dp))
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
                 ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(AppSpacing.lg)) {
                     game.rules.forEachIndexed { index, rule ->
                         if (index > 0) {
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(AppSpacing.md))
                         }
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Surface(
                                 modifier = Modifier
-                                    .padding(top = 8.dp)
+                                    .padding(top = AppSpacing.sm)
                                     .size(8.dp),
                                 shape = MaterialTheme.shapes.extraSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 content = {},
                             )
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(AppSpacing.md))
                             Text(
                                 text = rule,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -209,40 +193,40 @@ fun GameDetailScreen(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
             val isPlayable = GameRegistry.isPlayable(game.id)
             SoftCard(
                 modifier = Modifier.fillMaxWidth(),
                 ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(AppSpacing.lg)) {
                     Text(
                         text = if (isPlayable) "准备开始" else "即将开放",
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.xs))
                     Text(
                         text = if (isPlayable) {
-                            "开始后最高分会自动保存在本机，随时可以再来一局。"
+                            "开始后本机最高分会自动保存，随时可以再来一局。"
                         } else {
                             "玩法引擎将在后续阶段接入，先试试已经开放的游戏吧。"
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    FilledTonalButton(
+                    Spacer(modifier = Modifier.height(AppSpacing.lg))
+                    AppButton(
                         onClick = onStartGame,
+                        variant = AppButtonVariant.Tonal,
                         enabled = isPlayable,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp),
+                            .heightIn(min = AppControlSize.minTouch),
                     ) {
                         Text(text = if (isPlayable) "开始游戏" else "游戏即将开放")
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(32.dp))
-            }
+            Spacer(modifier = Modifier.height(AppSpacing.xxxl))
         }
     }
 }
@@ -258,27 +242,27 @@ private fun GameHero(
         verticalAlignment = Alignment.Top,
     ) {
         GameGlyph(gameId = game.id, size = 88.dp)
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(AppSpacing.lg))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = game.name,
                 style = MaterialTheme.typography.headlineSmall,
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xs))
             Text(
                 text = game.tagline,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier = Modifier
                         .heightIn(min = 32.dp)
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = AppSpacing.xs),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     Text(
@@ -287,21 +271,13 @@ private fun GameHero(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                AssistChip(
+                AppChip(
+                    label = if (isFavorite) "已收藏" else "收藏",
                     onClick = onToggleFavorite,
-                    label = {
-                        Text(text = if (isFavorite) "已收藏" else "收藏")
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = if (isFavorite) {
-                                Icons.Filled.Favorite
-                            } else {
-                                Icons.Filled.FavoriteBorder
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
+                    leadingIcon = if (isFavorite) {
+                        Icons.Filled.Favorite
+                    } else {
+                        Icons.Filled.FavoriteBorder
                     },
                 )
             }
@@ -317,18 +293,18 @@ private fun GameStatsCard(
     SoftCard(
         modifier = Modifier.fillMaxWidth(),
         ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(AppSpacing.lg)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (game.hasScore(uiState.highScore)) "本机最佳成绩" else "最高分",
+                        text = "本机最高分",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.sm))
                     HighScoreBadge(game = game, score = uiState.highScore)
                 }
                 Column(horizontalAlignment = Alignment.End) {
@@ -337,7 +313,7 @@ private fun GameStatsCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(AppSpacing.sm))
                     Text(
                         text = "${uiState.playCount} 局",
                         style = MaterialTheme.typography.titleMedium,
@@ -345,9 +321,9 @@ private fun GameStatsCard(
                 }
             }
             if (uiState.isLoading) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(AppSpacing.md))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(AppSpacing.md))
                 Text(
                     text = "正在读取本机成绩…",
                     style = MaterialTheme.typography.bodySmall,
