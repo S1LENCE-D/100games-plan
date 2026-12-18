@@ -1,5 +1,11 @@
 package com.playbox.app.games.checkers
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,7 +28,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -56,16 +64,17 @@ import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameSegmentedOptions
 import com.playbox.app.ui.components.game.GameStatusItem
 import com.playbox.app.ui.theme.AppControlSize
+import com.playbox.app.ui.theme.AppMotion
 import com.playbox.app.ui.theme.AppSpacing
 import com.playbox.app.ui.theme.GameColors
 import com.playbox.app.ui.theme.GameShapes
 
 private val CheckersHelp = listOf(
-    "标准 8×8 西洋跳棋：深色格行棋，红方在下方并先手，黑方在上方。",
+    "标准 8×8 西洋跳棋：深色格行棋，白方在下方并先手，黑方在上方。",
     "点击己方棋子查看合法落点，再点击目标格落子；吃子为强制，有吃子时不能走普通步。",
     "普通棋子只能斜向前进或向前跳吃；到达对方底线即升王，王可以斜向四个方向移动和吃子。",
     "连续跳吃必须跳到无法继续为止；普通棋子跳到底线立即升王并结束本回合。",
-    "一方棋子被吃光或没有合法走法即判负；人机模式你执红方对阵 AI，获胜得 1000 分。",
+    "一方棋子被吃光或没有合法走法即判负；人机模式你执白方对阵 AI，获胜得 1000 分。",
 )
 
 /** 西洋跳棋入口：由宿主路由调用，负责 ViewModel 创建与弹层编排。 */
@@ -184,9 +193,9 @@ fun CheckersRouteScreen(container: AppContainer, onExit: () -> Unit) {
                 )
                 Text(
                     text = if (state.mode == CheckersMode.AI) {
-                        "你执红方先行，AI 执黑方。获胜得 1000 分。"
+                        "你执白方先行，AI 执黑方。获胜得 1000 分。"
                     } else {
-                        "红方在下方先行，黑方在上方，轮流在同一设备落子；本地双人不计分。"
+                        "白方在下方先行，黑方在上方，轮流在同一设备落子；本地双人不计分。"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -243,7 +252,7 @@ private fun RestartButton(onClick: () -> Unit) {
 @Composable
 private fun StatusBanner(state: CheckersUiState, modifier: Modifier = Modifier) {
     val turnColor = when (state.sideToMove) {
-        CheckersColor.RED -> GameColors.ConnectFourRed
+        CheckersColor.WHITE -> GameColors.StoneWhite
         CheckersColor.BLACK -> GameColors.StoneBlack
     }
     val showMandatory = state.hasStarted && !state.isGameOver && state.humanTurn &&
@@ -301,13 +310,29 @@ private fun CheckersBoard(
 ) {
     val lightSquare = GameColors.ChessLight
     val darkSquare = GameColors.ChessDark
-    val redFill = GameColors.ConnectFourRed
-    val redRim = GameColors.XiangqiRed
+    val whiteFill = GameColors.StoneWhite
+    val whiteRim = GameColors.DdzCardEdge
     val blackFill = GameColors.StoneBlack
-    val blackRim = GameColors.DdzCardEdge
+    val blackRim = GameColors.XiangqiToken
     val gold = GameColors.CriticalGold
     val boardBackground = MaterialTheme.colorScheme.surface
     val tapEnabled = state.hasStarted && !state.isGameOver && !state.isAiThinking && state.humanTurn
+    val moveProgress = remember { Animatable(1f) }
+    val pulse by rememberInfiniteTransition(label = "checkersPulse").animateFloat(
+        initialValue = 0.86f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 720, easing = AppMotion.standardEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "checkersPulseValue",
+    )
+    LaunchedEffect(state.moveCount) {
+        if (state.lastMove != null) {
+            moveProgress.snapTo(0f)
+            moveProgress.animateTo(1f, tween(durationMillis = AppMotion.NAV, easing = AppMotion.standardEasing))
+        }
+    }
     Canvas(
         modifier = modifier
             .clip(GameShapes.CardLarge)
@@ -347,16 +372,16 @@ private fun CheckersBoard(
         // 选中棋子所在格。
         state.selected?.let { point ->
             drawRect(
-                color = gold.copy(alpha = 0.42f),
+                color = gold.copy(alpha = 0.30f + 0.14f * pulse),
                 topLeft = cellTopLeft(point, cell),
                 size = Size(cell, cell),
             )
             drawRoundRect(
-                color = gold,
+                color = gold.copy(alpha = 0.76f + 0.24f * pulse),
                 topLeft = cellTopLeft(point, cell),
                 size = Size(cell, cell),
                 cornerRadius = CornerRadius(cell * 0.12f, cell * 0.12f),
-                style = Stroke(width = cell * 0.06f),
+                style = Stroke(width = cell * (0.05f + 0.02f * pulse)),
             )
         }
 
@@ -366,13 +391,13 @@ private fun CheckersBoard(
             if (state.mustCapture) {
                 drawCircle(
                     color = gold.copy(alpha = 0.92f),
-                    radius = cell * 0.36f,
+                    radius = cell * (0.32f + 0.04f * pulse),
                     center = center,
                     style = Stroke(width = cell * 0.07f),
                 )
             }
             drawCircle(
-                color = gold.copy(alpha = 0.9f),
+                color = gold.copy(alpha = 0.82f + 0.14f * pulse),
                 radius = cell * 0.15f,
                 center = center,
             )
@@ -399,31 +424,74 @@ private fun CheckersBoard(
             )
         }
 
-        // 棋子：红色圆子代表红方，黑色圆子代表黑方；王带金色王冠。
+        // 棋子：白色圆子代表白方，黑色圆子代表黑方；王带金色王冠。
+        val moving = state.lastMove
+        val movingPiece = moving?.let { state.board.getOrNull(it.to.row * BOARD_SIDE + it.to.column) }
         for (row in 0 until BOARD_SIDE) {
             for (column in 0 until BOARD_SIDE) {
                 val piece = state.board.getOrNull(row * BOARD_SIDE + column) ?: continue
-                val center = cellCenter(CheckersPoint(row, column), cell)
-                val radius = cell * 0.36f
-                val fill = if (piece.color == CheckersColor.RED) redFill else blackFill
-                val rim = if (piece.color == CheckersColor.RED) redRim else blackRim
-                drawCircle(
-                    color = Color.Black.copy(alpha = 0.32f),
-                    radius = radius,
-                    center = Offset(center.x, center.y + cell * 0.07f),
-                )
-                drawCircle(color = rim, radius = radius, center = center)
-                drawCircle(color = fill, radius = radius * 0.84f, center = center)
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.18f),
-                    radius = radius * 0.36f,
-                    center = Offset(center.x - radius * 0.28f, center.y - radius * 0.32f),
-                )
-                if (piece.isKing) {
-                    drawCrown(center = center, radius = radius, color = gold)
+                if (movingPiece != null && moving != null && row == moving.to.row && column == moving.to.column) {
+                    continue
                 }
+                drawCheckerPiece(
+                    center = cellCenter(CheckersPoint(row, column), cell),
+                    radius = cell * 0.36f,
+                    cell = cell,
+                    piece = piece,
+                    whiteFill = whiteFill,
+                    whiteRim = whiteRim,
+                    blackFill = blackFill,
+                    blackRim = blackRim,
+                    gold = gold,
+                )
             }
         }
+        if (moving != null && movingPiece != null) {
+            val from = cellCenter(moving.from, cell)
+            val to = cellCenter(moving.to, cell)
+            val progress = moveProgress.value
+            drawCheckerPiece(
+                center = Offset(from.x + (to.x - from.x) * progress, from.y + (to.y - from.y) * progress),
+                radius = cell * 0.36f,
+                cell = cell,
+                piece = movingPiece,
+                whiteFill = whiteFill,
+                whiteRim = whiteRim,
+                blackFill = blackFill,
+                blackRim = blackRim,
+                gold = gold,
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawCheckerPiece(
+    center: Offset,
+    radius: Float,
+    cell: Float,
+    piece: CheckersPiece,
+    whiteFill: Color,
+    whiteRim: Color,
+    blackFill: Color,
+    blackRim: Color,
+    gold: Color,
+) {
+    val fill = if (piece.color == CheckersColor.WHITE) whiteFill else blackFill
+    val rim = if (piece.color == CheckersColor.WHITE) whiteRim else blackRim
+    drawCircle(
+        color = Color.Black.copy(alpha = 0.32f),
+        radius = radius,
+        center = Offset(center.x, center.y + cell * 0.07f),
+    )
+    drawCircle(color = rim, radius = radius, center = center)
+    drawCircle(color = fill, radius = radius * 0.84f, center = center)
+    drawCircle(
+        color = Color.White.copy(alpha = 0.18f),
+        radius = radius * 0.36f,
+        center = Offset(center.x - radius * 0.28f, center.y - radius * 0.32f),
+    )
+    if (piece.isKing) {
+        drawCrown(center = center, radius = radius, color = gold)
     }
 }
 
@@ -455,8 +523,8 @@ private fun DrawScope.drawCrown(center: Offset, radius: Float, color: Color) {
 
 private fun outcomeText(state: CheckersUiState): String = when {
     !state.isGameOver -> ""
-    state.mode == CheckersMode.AI -> if (state.winner == CheckersColor.RED) "你赢了！" else "你输了"
-    state.winner == CheckersColor.RED -> "红方获胜"
+    state.mode == CheckersMode.AI -> if (state.winner == CheckersColor.WHITE) "你赢了！" else "你输了"
+    state.winner == CheckersColor.WHITE -> "白方获胜"
     else -> "黑方获胜"
 }
 
@@ -472,7 +540,7 @@ private fun resultDetails(state: CheckersUiState): List<String> = buildList {
     add("共走 ${state.moveCount} 步")
     add(
         when (state.mode) {
-            CheckersMode.AI -> "模式：人机对战（你执红方，胜 +1000，负 0 分）"
+            CheckersMode.AI -> "模式：人机对战（你执白方，胜 +1000，负 0 分）"
             CheckersMode.LOCAL -> "模式：本地双人（不计分）"
         },
     )
@@ -484,9 +552,9 @@ private fun statusText(state: CheckersUiState): String = when {
     state.isAiThinking -> "AI 思考中…"
     state.humanTurn && state.mustContinue -> "必须连跳"
     state.humanTurn && state.mustCapture -> "必须吃子"
-    state.mode == CheckersMode.AI && state.sideToMove == CheckersColor.RED -> "轮到你（红方）"
+    state.mode == CheckersMode.AI && state.sideToMove == CheckersColor.WHITE -> "轮到你（白方）"
     state.mode == CheckersMode.AI -> "AI 回合（黑方）"
-    state.sideToMove == CheckersColor.RED -> "红方回合"
+    state.sideToMove == CheckersColor.WHITE -> "白方回合"
     else -> "黑方回合"
 }
 
@@ -494,8 +562,8 @@ private fun turnLabel(state: CheckersUiState): String = when {
     !state.hasStarted -> "准备开始"
     state.isGameOver -> outcomeText(state)
     state.isAiThinking -> "AI 思考中…"
-    state.mode == CheckersMode.AI && state.sideToMove == CheckersColor.RED -> "轮到你 · 红方"
+    state.mode == CheckersMode.AI && state.sideToMove == CheckersColor.WHITE -> "轮到你 · 白方"
     state.mode == CheckersMode.AI -> "AI 回合 · 黑方"
-    state.sideToMove == CheckersColor.RED -> "红方回合"
+    state.sideToMove == CheckersColor.WHITE -> "白方回合"
     else -> "黑方回合"
 }

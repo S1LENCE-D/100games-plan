@@ -11,6 +11,7 @@ data class NonogramUiState(
     val rowClues: List<List<Int>> = emptyList(),
     val colClues: List<List<Int>> = emptyList(),
     val moves: Int = 0,
+    val hintsRemaining: Int = MAX_HINTS,
     val solved: Boolean = false,
     val score: Int = 0,
     val showResult: Boolean = false,
@@ -19,4 +20,8 @@ data class NonogramUiState(
     val filledCount: Int get() = cells.count { it == NonogramCell.FILLED }
     val markedCount: Int get() = cells.count { it == NonogramCell.MARKED }
     val canPlay: Boolean get() = hasStarted && !solved && !showResult
+
+    companion object {
+        const val MAX_HINTS: Int = 3
+    }
 }

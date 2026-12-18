@@ -25,7 +25,6 @@ object FeedbackController {
         @RawRes val rawRes: Int,
         val volume: Float,
     ) {
-        TAP(R.raw.feedback_tap, 0.34f),
         MOVE(R.raw.feedback_move, 0.55f),
         MERGE(R.raw.feedback_merge, 0.62f),
         ROTATE(R.raw.feedback_rotate, 0.55f),
@@ -104,7 +103,10 @@ object FeedbackController {
         hapticsEnabled = haptics
     }
 
-    fun tap() = emit(SoundCue.TAP, HapticCue.TAP)
+    /** 默认点击只保留触感；不再播放短促的点击音。 */
+    fun tap() {
+        if (hapticsEnabled) vibrate(HapticCue.TAP)
+    }
     fun move() = emit(SoundCue.MOVE, HapticCue.MOVE)
     fun merge() = emit(SoundCue.MERGE, HapticCue.MERGE)
     fun rotate() = emit(SoundCue.ROTATE, HapticCue.ROTATE)

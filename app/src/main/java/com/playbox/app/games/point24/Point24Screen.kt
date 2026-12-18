@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -92,52 +93,65 @@ fun Point24RouteScreen(container: AppContainer, onExit: () -> Unit) {
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.height(AppSpacing.md))
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                 ) {
-                    state.cards.forEach { card ->
-                        val order = state.selectedIds.indexOf(card.id)
-                        AppCard(
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 104.dp),
-                            containerColor = if (order >= 0) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerLow
-                            },
-                            onClick = if (state.canPick) {
-                                { viewModel.selectCard(card.id) }
-                            } else {
-                                null
-                            },
+                    state.cards.chunked(2).forEach { rowCards ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = AppSpacing.md),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                Text(
-                                    text = card.display,
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (order >= 0) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
+                            rowCards.forEach { card ->
+                                val order = state.selectedIds.indexOf(card.id)
+                                AppCard(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 140.dp),
+                                    containerColor = if (order >= 0) {
+                                        MaterialTheme.colorScheme.primaryContainer
                                     } else {
-                                        MaterialTheme.colorScheme.onSurface
+                                        MaterialTheme.colorScheme.surfaceContainerLow
                                     },
-                                    textAlign = TextAlign.Center,
-                                )
-                                if (order >= 0) {
-                                    Text(
-                                        text = if (order == 0) "左数" else "右数",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
+                                    onClick = if (state.canPick) {
+                                        { viewModel.selectCard(card.id) }
+                                    } else {
+                                        null
+                                    },
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = AppSpacing.sm),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                    ) {
+                                        Text(
+                                            text = card.display,
+                                            style = MaterialTheme.typography.displaySmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (order >= 0) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface
+                                            },
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        if (order >= 0) {
+                                            Text(
+                                                text = if (order == 0) "左数" else "右数",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            )
+                                        }
+                                    }
                                 }
+                            }
+                            if (rowCards.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
                             }
                         }
                     }

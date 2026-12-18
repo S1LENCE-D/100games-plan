@@ -16,10 +16,10 @@ class CheckersEngineTest {
     private fun p(row: Int, column: Int) = CheckersPoint(row, column)
 
     private fun redMan(row: Int, column: Int) =
-        p(row, column) to CheckersPiece(CheckersColor.RED)
+        p(row, column) to CheckersPiece(CheckersColor.WHITE)
 
     private fun redKing(row: Int, column: Int) =
-        p(row, column) to CheckersPiece(CheckersColor.RED, isKing = true)
+        p(row, column) to CheckersPiece(CheckersColor.WHITE, isKing = true)
 
     private fun blackMan(row: Int, column: Int) =
         p(row, column) to CheckersPiece(CheckersColor.BLACK)
@@ -39,9 +39,9 @@ class CheckersEngineTest {
                 total += 1
                 assertTrue("棋子只能出现在深色格：$row,$column", CheckersPoint(row, column).isPlayable())
                 when (piece.color) {
-                    CheckersColor.RED -> {
+                    CheckersColor.WHITE -> {
                         red += 1
-                        assertTrue("红方棋子应位于第 5..7 行", row in 5..7)
+                        assertTrue("白方棋子应位于第 5..7 行", row in 5..7)
                     }
                     CheckersColor.BLACK -> {
                         black += 1
@@ -54,9 +54,9 @@ class CheckersEngineTest {
         assertEquals(12, red)
         assertEquals(12, black)
         assertEquals(24, total)
-        assertEquals(12, engine.pieceCount(CheckersColor.RED))
+        assertEquals(12, engine.pieceCount(CheckersColor.WHITE))
         assertEquals(12, engine.pieceCount(CheckersColor.BLACK))
-        assertEquals(CheckersColor.RED, engine.sideToMove)
+        assertEquals(CheckersColor.WHITE, engine.sideToMove)
         assertFalse(engine.status.isGameOver)
         assertEquals(CheckersOutcome.ONGOING, engine.status.outcome)
         assertNull(engine.lastMove)
@@ -83,7 +83,7 @@ class CheckersEngineTest {
 
         assertTrue(engine.makeMove(move))
         assertNull(engine.pieceAt(5, 0))
-        assertEquals(CheckersPiece(CheckersColor.RED), engine.pieceAt(4, 1))
+        assertEquals(CheckersPiece(CheckersColor.WHITE), engine.pieceAt(4, 1))
         assertEquals(CheckersColor.BLACK, engine.sideToMove)
         assertEquals(1, engine.moveCount)
         assertEquals(move, engine.lastMove)
@@ -127,7 +127,7 @@ class CheckersEngineTest {
         assertTrue(engine.makeMove(capture))
 
         assertNull(engine.pieceAt(4, 1))
-        assertEquals(CheckersPiece(CheckersColor.RED), engine.pieceAt(3, 2))
+        assertEquals(CheckersPiece(CheckersColor.WHITE), engine.pieceAt(3, 2))
         assertNull(engine.pieceAt(5, 0))
         assertEquals(CheckersColor.BLACK, engine.sideToMove)
         assertFalse(engine.status.isGameOver)
@@ -160,7 +160,7 @@ class CheckersEngineTest {
         assertNull(engine.pieceAt(5, 0))
         assertNull(engine.pieceAt(4, 1))
         assertNull(engine.pieceAt(2, 3))
-        assertEquals(CheckersPiece(CheckersColor.RED), engine.pieceAt(1, 4))
+        assertEquals(CheckersPiece(CheckersColor.WHITE), engine.pieceAt(1, 4))
         assertNotNull(engine.pieceAt(0, 5))
         assertEquals(CheckersColor.BLACK, engine.sideToMove)
         assertFalse(engine.status.isGameOver)
@@ -189,7 +189,7 @@ class CheckersEngineTest {
         val promoted = engine.pieceAt(0, 3)
         assertNotNull(promoted)
         assertTrue(promoted!!.isKing)
-        assertEquals(CheckersColor.RED, promoted.color)
+        assertEquals(CheckersColor.WHITE, promoted.color)
         assertNull(engine.pieceAt(1, 2))
         assertNotNull("升王后回合结束，(1,4) 的黑子不应被继续吃掉", engine.pieceAt(1, 4))
         assertEquals(CheckersColor.BLACK, engine.sideToMove)
@@ -215,7 +215,7 @@ class CheckersEngineTest {
         val promoted = engine.pieceAt(0, 1)
         assertNotNull(promoted)
         assertTrue(promoted!!.isKing)
-        assertEquals(CheckersColor.RED, promoted.color)
+        assertEquals(CheckersColor.WHITE, promoted.color)
         assertEquals(CheckersColor.BLACK, engine.sideToMove)
         assertFalse(engine.status.isGameOver)
     }
@@ -238,7 +238,7 @@ class CheckersEngineTest {
 
         val backwards = moves.first { it.to == p(5, 4) }
         assertTrue(engine.makeMove(backwards))
-        assertEquals(CheckersPiece(CheckersColor.RED, isKing = true), engine.pieceAt(5, 4))
+        assertEquals(CheckersPiece(CheckersColor.WHITE, isKing = true), engine.pieceAt(5, 4))
         assertEquals(CheckersColor.BLACK, engine.sideToMove)
     }
 
@@ -259,7 +259,7 @@ class CheckersEngineTest {
         assertEquals(listOf(p(5, 4)), capture.captured)
 
         assertTrue(engine.makeMove(capture))
-        assertEquals(CheckersPiece(CheckersColor.RED, isKing = true), engine.pieceAt(6, 5))
+        assertEquals(CheckersPiece(CheckersColor.WHITE, isKing = true), engine.pieceAt(6, 5))
         assertNull(engine.pieceAt(5, 4))
         assertEquals(CheckersColor.BLACK, engine.sideToMove)
         assertFalse(engine.status.isGameOver)
@@ -281,7 +281,7 @@ class CheckersEngineTest {
         assertEquals(0, engine.pieceCount(CheckersColor.BLACK))
         assertTrue(engine.status.isGameOver)
         assertEquals(CheckersOutcome.WIN_NO_PIECES, engine.status.outcome)
-        assertEquals(CheckersColor.RED, engine.status.winner)
+        assertEquals(CheckersColor.WHITE, engine.status.winner)
         assertTrue("对局结束后不再有合法走法", engine.legalMoves().isEmpty())
         assertFalse("对局结束后不能再走子", engine.makeMove(CheckersMove(from = p(3, 2), to = p(2, 3))))
         assertNull("对局结束后 AI 不应返回走法", engine.chooseAiMove(maxDepth = 2, timeLimitMillis = 500L))
@@ -289,8 +289,8 @@ class CheckersEngineTest {
 
     @Test
     fun blockingAllEnemyMoves_winsByNoLegalMoves() {
-        // 红方把黑方最后一子 (0,1) 的两条前进路线堵死，并让两个吃子落点都不可用：
-        // 跳 (1,0) 会出界，跳 (1,2) 的落点 (2,3) 被红子占据。
+        // 白方把黑方最后一子 (0,1) 的两条前进路线堵死，并让两个吃子落点都不可用：
+        // 跳 (1,0) 会出界，跳 (1,2) 的落点 (2,3) 被白子占据。
         val engine = CheckersEngine.fromBoard(
             mapOf(
                 redMan(1, 0),
@@ -310,12 +310,12 @@ class CheckersEngineTest {
         assertTrue(engine.legalMoves().isEmpty())
         assertTrue(engine.status.isGameOver)
         assertEquals(CheckersOutcome.WIN_NO_MOVES, engine.status.outcome)
-        assertEquals(CheckersColor.RED, engine.status.winner)
+        assertEquals(CheckersColor.WHITE, engine.status.winner)
     }
 
     @Test
     fun sideWithNoLegalMovesAtStart_losesByNoLegalMoves() {
-        // 黑子 (6,1) 与 (5,2) 把红方最后一子 (7,0) 堵死：既不能前进，跳 (6,1) 的落点 (5,2) 也被占。
+        // 黑子 (6,1) 与 (5,2) 把白方最后一子 (7,0) 堵死：既不能前进，跳 (6,1) 的落点 (5,2) 也被占。
         val engine = CheckersEngine.fromBoard(
             mapOf(
                 redMan(7, 0),
@@ -326,7 +326,7 @@ class CheckersEngineTest {
         assertTrue(engine.status.isGameOver)
         assertEquals(CheckersOutcome.WIN_NO_MOVES, engine.status.outcome)
         assertEquals(CheckersColor.BLACK, engine.status.winner)
-        assertEquals(CheckersColor.RED, engine.sideToMove)
+        assertEquals(CheckersColor.WHITE, engine.sideToMove)
         assertTrue(engine.legalMoves().isEmpty())
         assertFalse(engine.makeMove(CheckersMove(from = p(7, 0), to = p(6, 1))))
     }
@@ -341,7 +341,7 @@ class CheckersEngineTest {
 
         // 搜索不能修改当前对局状态。
         assertEquals(0, engine.moveCount)
-        assertEquals(CheckersColor.RED, engine.sideToMove)
+        assertEquals(CheckersColor.WHITE, engine.sideToMove)
         assertNull(engine.lastMove)
         assertFalse(engine.status.isGameOver)
 
@@ -360,7 +360,7 @@ class CheckersEngineTest {
         assertTrue(aiMove!! in engine.legalMoves())
         assertEquals("AI 应走黑方棋子", 2, aiMove.from.row)
         assertTrue(engine.makeMove(aiMove))
-        assertEquals(CheckersColor.RED, engine.sideToMove)
+        assertEquals(CheckersColor.WHITE, engine.sideToMove)
     }
 
     @Test
@@ -403,12 +403,12 @@ class CheckersEngineTest {
         assertTrue(engine.makeMove(aiMove))
         assertTrue(engine.status.isGameOver)
         assertEquals(CheckersOutcome.WIN_NO_PIECES, engine.status.outcome)
-        assertEquals(CheckersColor.RED, engine.status.winner)
+        assertEquals(CheckersColor.WHITE, engine.status.winner)
     }
 
     @Test
     fun ai_prefersMultiJumpThatWinsMoreMaterial() {
-        // 红方有两步吃子可选：
+        // 白方有两步吃子可选：
         // - (5,0) 跳过 (4,1) 再跳过 (2,3) 到 (1,4)，吃 2 子并逼近升王；
         // - (5,4) 跳过 (4,5) 到 (3,6)，只吃 1 子。
         // 深度 3 搜索应选择连吃两子的连跳。

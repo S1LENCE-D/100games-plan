@@ -1,5 +1,8 @@
 package com.playbox.app.games.nonogram
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,6 +49,7 @@ import com.playbox.app.ui.components.game.GameReadyOverlay
 import com.playbox.app.ui.components.game.GameResultDialog
 import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameStatusItem
+import com.playbox.app.ui.theme.AppMotion
 import com.playbox.app.ui.theme.AppSpacing
 import com.playbox.app.ui.theme.GameTextStyles
 
@@ -110,10 +115,10 @@ fun NonogramRouteScreen(container: AppContainer, onExit: () -> Unit) {
                     ) { Text("重置本题") }
                     AppButton(
                         onClick = viewModel::hint,
-                        enabled = state.canPlay,
+                        enabled = state.canPlay && state.hintsRemaining > 0,
                         variant = AppButtonVariant.Tonal,
                         modifier = Modifier.weight(1f),
-                    ) { Text("提示") }
+                    ) { Text("提示 ${state.hintsRemaining}/${NonogramUiState.MAX_HINTS}") }
                 }
             }
         }
@@ -122,7 +127,7 @@ fun NonogramRouteScreen(container: AppContainer, onExit: () -> Unit) {
     if (!state.hasStarted && !state.showResult) {
         GameReadyOverlay(
             title = "数织",
-            description = "每行、每列左侧和上方的数字，表示该行/列中连续填充格的数量与顺序。点击格子循环切换：填充、标记 ×、空白；全部行列提示都满足即完成。",
+            description = "每行、每列左侧和上方的数字，表示该行/列中连续填充格的数量与顺序。点击格子循环切换：填充、标记 ×、空白；每局最多使用 ${NonogramUiState.MAX_HINTS} 次提示，全部行列提示都满足即完成。",
             onStart = viewModel::startGame,
             onDismissRequest = onExit,
             startLabel = "开始图案",
@@ -168,7 +173,8 @@ fun NonogramRouteScreen(container: AppContainer, onExit: () -> Unit) {
                 "行/列提示按顺序表示连续填充格数量，例如 2 1 表示先连续填 2 格，再空至少 1 格后填 1 格。",
                 "点击格子循环切换：未知 → 填充 → 标记 × → 未知。",
                 "标记 × 用于记录确定为空的格子，不影响提示校验。",
-                "全部行、列提示都满足时完成；步数越少得分越高，使用提示会额外增加 2 步。",
+                "全部行、列提示都满足时完成；步数越少得分越高。",
+                "每局最多使用 ${NonogramUiState.MAX_HINTS} 次提示，每次提示会额外增加 2 步。",
             ),
             onDismiss = { showHelp = false },
         )
@@ -211,10 +217,10 @@ fun NonogramRouteScreen(container: AppContainer, onExit: () -> Unit) {
 private fun NonogramBoard(state: NonogramUiState, onToggle: (Int) -> Unit) {
     if (state.rowClues.isEmpty() || state.colClues.isEmpty()) return
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val clueWidth = 64.dp
-        val clueHeight = 60.dp
+        val clueWidth = 80.dp
+        val clueHeight = 86.dp
         val available = (maxWidth - clueWidth - AppSpacing.xl * 2).coerceAtLeast(120.dp)
-        val cell: Dp = (available / state.size.toFloat()).coerceIn(20.dp, 38.dp)
+        val cell: Dp = (available / state.size.toFloat()).coerceIn(18.dp, 40.dp)
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -231,7 +237,7 @@ private fun NonogramBoard(state: NonogramUiState, onToggle: (Int) -> Unit) {
                             Text(
                                 text = "$count",
                                 style = GameTextStyles.clue,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     }
@@ -246,7 +252,7 @@ private fun NonogramBoard(state: NonogramUiState, onToggle: (Int) -> Unit) {
                         Text(
                             text = state.rowClues[row].joinToString(" "),
                             style = GameTextStyles.clue,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.End,
                             modifier = Modifier.padding(end = AppSpacing.sm),
                         )
@@ -255,20 +261,42 @@ private fun NonogramBoard(state: NonogramUiState, onToggle: (Int) -> Unit) {
                         val index = row * state.size + col
                         val value = state.cells.getOrElse(index) { NonogramCell.UNKNOWN }
                         val shape = MaterialTheme.shapes.extraSmall
-                        val background = when (value) {
-                            NonogramCell.FILLED -> MaterialTheme.colorScheme.primary
-                            NonogramCell.MARKED -> MaterialTheme.colorScheme.surfaceContainerHighest
-                            NonogramCell.UNKNOWN -> MaterialTheme.colorScheme.surfaceContainerLowest
-                        }
-                        val outline = when (value) {
-                            NonogramCell.FILLED -> MaterialTheme.colorScheme.primary
-                            NonogramCell.MARKED -> MaterialTheme.colorScheme.outlineVariant
-                            NonogramCell.UNKNOWN -> MaterialTheme.colorScheme.outlineVariant
-                        }
+                        val background by animateColorAsState(
+                            targetValue = when (value) {
+                                NonogramCell.FILLED -> MaterialTheme.colorScheme.primary
+                                NonogramCell.MARKED -> MaterialTheme.colorScheme.surfaceContainerHighest
+                                NonogramCell.UNKNOWN -> MaterialTheme.colorScheme.surfaceContainerLowest
+                            },
+                            animationSpec = tween(AppMotion.FAST, easing = AppMotion.standardEasing),
+                            label = "nonogramCellBackground",
+                        )
+                        val outline by animateColorAsState(
+                            targetValue = when (value) {
+                                NonogramCell.FILLED -> MaterialTheme.colorScheme.primary
+                                NonogramCell.MARKED -> MaterialTheme.colorScheme.outlineVariant
+                                NonogramCell.UNKNOWN -> MaterialTheme.colorScheme.outlineVariant
+                            },
+                            animationSpec = tween(AppMotion.FAST, easing = AppMotion.standardEasing),
+                            label = "nonogramCellOutline",
+                        )
+                        val fillScale by animateFloatAsState(
+                            targetValue = if (value == NonogramCell.FILLED) 1f else 0.82f,
+                            animationSpec = tween(AppMotion.QUICK, easing = AppMotion.standardEasing),
+                            label = "nonogramFillScale",
+                        )
+                        val markAlpha by animateFloatAsState(
+                            targetValue = if (value == NonogramCell.MARKED) 1f else 0f,
+                            animationSpec = tween(AppMotion.QUICK, easing = AppMotion.standardEasing),
+                            label = "nonogramMarkAlpha",
+                        )
                         Box(
                             modifier = Modifier
                                 .size(cell)
                                 .padding(1.dp)
+                                .graphicsLayer {
+                                    scaleX = if (value == NonogramCell.FILLED) fillScale else 1f
+                                    scaleY = if (value == NonogramCell.FILLED) fillScale else 1f
+                                }
                                 .clip(shape)
                                 .background(background)
                                 .border(BorderStroke(1.dp, outline), shape)
@@ -280,6 +308,7 @@ private fun NonogramBoard(state: NonogramUiState, onToggle: (Int) -> Unit) {
                                     text = "×",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.graphicsLayer { alpha = markAlpha },
                                 )
                             }
                         }

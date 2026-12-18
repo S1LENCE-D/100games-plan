@@ -1,5 +1,7 @@
 package com.playbox.app.games.mastermind
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,9 +21,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -29,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,6 +52,8 @@ import com.playbox.app.ui.components.game.GameResultDialog
 import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameStatusItem
 import com.playbox.app.ui.theme.AppControlSize
+import com.playbox.app.ui.theme.AppElevation
+import com.playbox.app.ui.theme.AppMotion
 import com.playbox.app.ui.theme.AppSpacing
 import com.playbox.app.ui.theme.GameColors
 
@@ -111,9 +119,18 @@ fun MastermindRouteScreen(container: AppContainer, onExit: () -> Unit) {
                 ) {
                     repeat(MastermindEngine.PEG_COUNT) { index ->
                         val color = state.current.getOrNull(index)
+                        val slotScale by animateFloatAsState(
+                            targetValue = if (color != null) 1f else 0.86f,
+                            animationSpec = tween(AppMotion.QUICK, easing = AppMotion.standardEasing),
+                            label = "mastermindSlotScale",
+                        )
                         Box(
                             modifier = Modifier
                                 .size(AppControlSize.minTouch)
+                                .graphicsLayer {
+                                    scaleX = slotScale
+                                    scaleY = slotScale
+                                }
                                 .clip(CircleShape)
                                 .background(
                                     if (color != null) {
@@ -203,35 +220,15 @@ fun MastermindRouteScreen(container: AppContainer, onExit: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
+                    Text(
+                        text = "位置对 = 颜色和位置都正确\n颜色对 = 颜色正确，但位置不对",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = AppSpacing.sm),
+                    )
                     state.guesses.forEachIndexed { index, guess ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 3.dp),
-                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "${index + 1}.",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                                guess.colors.forEach { color ->
-                                    Box(
-                                        modifier = Modifier
-                                            .size(18.dp)
-                                            .clip(CircleShape)
-                                            .background(GameColors.MastermindColors[color.ordinal]),
-                                    )
-                                }
-                            }
-                            Text(
-                                text = "${guess.feedback.black} 黑 · ${guess.feedback.white} 白",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
+                        GuessRecordRow(index = index, guess = guess)
                     }
                 }
             }
@@ -241,7 +238,7 @@ fun MastermindRouteScreen(container: AppContainer, onExit: () -> Unit) {
     if (!state.hasStarted && !state.showResult) {
         GameReadyOverlay(
             title = "珠玑妙算",
-            description = "密码由 4 个彩色圆珠组成，颜色可以重复。每次提交后，黑钉表示颜色和位置都对，白钉表示颜色对但位置错；在限定次数内猜中全部位置即获胜。",
+            description = "密码由 4 个彩色圆珠组成，颜色可以重复。每次提交后，位置对表示颜色和位置都正确，颜色对表示颜色正确但位置不对；在限定次数内猜中全部位置即获胜。",
             onStart = viewModel::startGame,
             onDismissRequest = onExit,
             startLabel = "开始猜密码",
@@ -286,8 +283,8 @@ fun MastermindRouteScreen(container: AppContainer, onExit: () -> Unit) {
             helpLines = listOf(
                 "密码由 4 个彩色圆珠组成，颜色可以重复。",
                 "每轮选择 4 个颜色并提交；点击已填色位可以移除，再重新选择。",
-                "黑钉 = 颜色和位置都正确；白钉 = 颜色正确但位置不同。",
-                "在限定次数内让黑钉达到 4 个即破解密码；尝试次数越少得分越高。",
+                "位置对 = 颜色和位置都正确；颜色对 = 颜色正确但位置不同。",
+                "在限定次数内让位置对达到 4 个即破解密码；尝试次数越少得分越高。",
             ),
             onDismiss = { showHelp = false },
         )
@@ -323,6 +320,85 @@ fun MastermindRouteScreen(container: AppContainer, onExit: () -> Unit) {
             },
             onDismiss = { showExitConfirmation = false },
             autoSave = false,
+        )
+    }
+}
+
+
+@Composable
+private fun GuessRecordRow(index: Int, guess: MastermindGuess) {
+    var revealed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { revealed = true }
+    val alpha by animateFloatAsState(
+        targetValue = if (revealed) 1f else 0f,
+        animationSpec = tween(AppMotion.NORMAL, easing = AppMotion.standardEasing),
+        label = "mastermindGuessAlpha",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (revealed) 1f else 0.88f,
+        animationSpec = tween(AppMotion.NORMAL, easing = AppMotion.standardEasing),
+        label = "mastermindGuessScale",
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp)
+            .graphicsLayer {
+                this.alpha = alpha
+                scaleX = scale
+                scaleY = scale
+            },
+        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "${index + 1}.",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+            guess.colors.forEach { color ->
+                Box(
+                    modifier = Modifier
+                        .size(18.dp)
+                        .clip(CircleShape)
+                        .background(GameColors.MastermindColors[color.ordinal]),
+                )
+            }
+        }
+        FeedbackChip(
+            label = "位置对",
+            count = guess.feedback.black,
+            container = MaterialTheme.colorScheme.primary,
+            content = MaterialTheme.colorScheme.onPrimary,
+        )
+        FeedbackChip(
+            label = "颜色对",
+            count = guess.feedback.white,
+            container = MaterialTheme.colorScheme.tertiaryContainer,
+            content = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+    }
+}
+
+@Composable
+private fun FeedbackChip(
+    label: String,
+    count: Int,
+    container: Color,
+    content: Color,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = container,
+        contentColor = content,
+        tonalElevation = AppElevation.flat,
+    ) {
+        Text(
+            text = "$label $count",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = AppSpacing.xs, vertical = AppSpacing.xxs),
         )
     }
 }

@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * 西洋跳棋 ViewModel：负责人机/双人模式、选子与落子、强制吃子提示、AI 调度与结算。
- * 人机模式玩家执红先行，AI 执黑；AI 搜索在 Default 线程执行，不阻塞主线程。
+ * 人机模式玩家执白先行，AI 执黑；AI 搜索在 Default 线程执行，不阻塞主线程。
  */
 class CheckersViewModel(
     statsRepository: GameStatsRepository,
@@ -77,7 +77,7 @@ class CheckersViewModel(
     fun tapPoint(point: CheckersPoint) {
         val state = _uiState.value
         if (!state.hasStarted || state.isGameOver) return
-        if (state.mode == CheckersMode.AI && (state.isAiThinking || state.sideToMove != CheckersColor.RED)) {
+        if (state.mode == CheckersMode.AI && (state.isAiThinking || state.sideToMove != CheckersColor.WHITE)) {
             return
         }
         val piece = engine.pieceAt(point.row, point.column)
@@ -190,7 +190,7 @@ class CheckersViewModel(
         finishHandled = true
         aiJob?.cancel()
         val state = _uiState.value
-        val humanWon = state.mode == CheckersMode.AI && state.winner == CheckersColor.RED
+        val humanWon = state.mode == CheckersMode.AI && state.winner == CheckersColor.WHITE
         val score = if (humanWon) WIN_SCORE else 0
         _uiState.update { it.copy(score = score, isAiThinking = false) }
 

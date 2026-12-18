@@ -1,5 +1,11 @@
 package com.playbox.app.games.lianliankan
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +27,9 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,9 +39,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -60,19 +66,17 @@ import com.playbox.app.ui.components.game.GameResultDialog
 import com.playbox.app.ui.components.game.GameScaffold
 import com.playbox.app.ui.components.game.GameStatusItem
 import com.playbox.app.ui.theme.AppFontFamily
+import com.playbox.app.ui.theme.AppMotion
 import com.playbox.app.ui.theme.AppSpacing
 import com.playbox.app.ui.theme.GameColors
-import kotlin.math.PI
-import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /** 棋盘外圈空白边占一个格子的比例，用于绘制与点击换算。 */
 private const val BORDER_UNITS = 0.65f
 private const val TILE_GAP_RATIO = 0.07f
 private const val TILE_CORNER_RATIO = 0.22f
-private const val SYMBOL_RADIUS_RATIO = 0.30f
-private const val SYMBOL_FONT_RATIO = 0.34f
+private const val SYMBOL_FONT_RATIO = 0.46f
 private const val PATH_STROKE_RATIO = 0.10f
 private const val RING_STROKE_RATIO = 0.085f
 private const val SYMBOL_COUNT = LianliankanEngine.DEFAULT_SYMBOL_COUNT
@@ -396,6 +400,27 @@ private fun LianliankanBoard(
     val textMeasurer = rememberTextMeasurer()
     val rows = uiState.rows.coerceAtLeast(1)
     val cols = uiState.cols.coerceAtLeast(1)
+    val pulse by rememberInfiniteTransition(label = "lianliankanPulse").animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 760, easing = AppMotion.standardEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "lianliankanPulseValue",
+    )
+    val tileProgress = remember { Animatable(1f) }
+    val pathProgress = remember { Animatable(1f) }
+    LaunchedEffect(uiState.tiles) {
+        tileProgress.snapTo(0.86f)
+        tileProgress.animateTo(1f, tween(durationMillis = AppMotion.NORMAL, easing = AppMotion.standardEasing))
+    }
+    LaunchedEffect(uiState.path) {
+        if (uiState.path != null) {
+            pathProgress.snapTo(0f)
+            pathProgress.animateTo(1f, tween(durationMillis = AppMotion.SLOW, easing = AppMotion.standardEasing))
+        }
+    }
 
     Canvas(
         modifier = modifier.pointerInput(enabled, rows, cols) {
@@ -454,9 +479,8 @@ private fun LianliankanBoard(
 
         val selected = uiState.selected
         val hint = uiState.hint
-        val tileWidth = cellX * (1f - TILE_GAP_RATIO * 2f)
-        val tileHeight = cellY * (1f - TILE_GAP_RATIO * 2f)
-        val symbolRadius = minCell * SYMBOL_RADIUS_RATIO
+        val baseTileWidth = cellX * (1f - TILE_GAP_RATIO * 2f)
+        val baseTileHeight = cellY * (1f - TILE_GAP_RATIO * 2f)
         val letterFontSize = (minCell * SYMBOL_FONT_RATIO).sp
 
         for (row in 0 until rows) {
@@ -469,21 +493,23 @@ private fun LianliankanBoard(
                 val centerX = (BORDER_UNITS + column + 0.5f) * cellX
                 val centerY = (BORDER_UNITS + row + 0.5f) * cellY
                 val center = Offset(centerX, centerY)
+                val isSelected = selected != null && selected.row == row && selected.column == column
+                val isHinted = hint != null && (
+                    (hint.first.row == row && hint.first.column == column) ||
+                        (hint.second.row == row && hint.second.column == column)
+                    )
+                val tileScale = tileProgress.value * (if (isSelected) 1f + 0.045f * pulse else 1f)
+                val tileWidth = baseTileWidth * tileScale
+                val tileHeight = baseTileHeight * tileScale
                 val topLeft = Offset(centerX - tileWidth / 2f, centerY - tileHeight / 2f)
                 val tileSize = Size(tileWidth, tileHeight)
 
+                // 简化图块：只保留纯色底 + 大号字母，不再叠加几何水印。
                 drawRoundRect(
                     color = tone.container,
                     topLeft = topLeft,
                     size = tileSize,
                     cornerRadius = cornerRadius,
-                )
-                // 形状水印 + 字母标签：颜色、形状、字母三重区分，色弱也能辨认。
-                drawSymbolShape(
-                    shapeIndex = shapeIndex,
-                    center = center,
-                    radius = symbolRadius,
-                    color = tone.content.copy(alpha = 0.26f),
                 )
                 val label = ('A' + shapeIndex).toString()
                 val layout = textMeasurer.measure(
@@ -503,11 +529,6 @@ private fun LianliankanBoard(
                     ),
                 )
 
-                val isSelected = selected != null && selected.row == row && selected.column == column
-                val isHinted = hint != null && (
-                    (hint.first.row == row && hint.first.column == column) ||
-                        (hint.second.row == row && hint.second.column == column)
-                    )
                 if (isSelected || isHinted) {
                     val ringWidth = minCell * if (isSelected) RING_STROKE_RATIO * 1.3f else RING_STROKE_RATIO
                     val ringTopLeft = Offset(topLeft.x - ringWidth * 0.5f, topLeft.y - ringWidth * 0.5f)
@@ -516,6 +537,7 @@ private fun LianliankanBoard(
                         cornerRadius.x + ringWidth * 0.5f,
                         cornerRadius.y + ringWidth * 0.5f,
                     )
+                    val ringAlpha = if (isSelected) 0.78f + 0.22f * pulse else 0.45f + 0.45f * pulse
                     drawRoundRect(
                         color = scheme.scrim.copy(alpha = 0.55f),
                         topLeft = ringTopLeft,
@@ -524,7 +546,7 @@ private fun LianliankanBoard(
                         style = Stroke(width = ringWidth * 2.1f),
                     )
                     drawRoundRect(
-                        color = GameColors.CriticalGold,
+                        color = GameColors.CriticalGold.copy(alpha = ringAlpha),
                         topLeft = ringTopLeft,
                         size = ringSize,
                         cornerRadius = ringCorner,
@@ -534,52 +556,57 @@ private fun LianliankanBoard(
             }
         }
 
-        // 刚消除的一对之间的连线（含外圈走线），短暂展示。
+        // 刚消除的一对之间的连线（含外圈走线），按路径长度逐段画出。
         val path = uiState.path
         if (path != null && path.points.size >= 2) {
-            val line = Path()
-            for (index in path.points.indices) {
-                val point = path.points[index]
-                val x = laneCenter(point.column, cols, cellX)
-                val y = laneCenter(point.row, rows, cellY)
-                if (index == 0) line.moveTo(x, y) else line.lineTo(x, y)
+            val pixelPoints = path.points.map { point ->
+                Offset(
+                    laneCenter(point.column, cols, cellX),
+                    laneCenter(point.row, rows, cellY),
+                )
             }
+            val segmentLengths = pixelPoints.zipWithNext { a, b -> hypot((b.x - a.x).toDouble(), (b.y - a.y).toDouble()).toFloat() }
+            val totalLength = segmentLengths.sum().coerceAtLeast(1f)
+            val revealLength = totalLength * pathProgress.value
             val strokeWidth = minCell * PATH_STROKE_RATIO
-            drawPath(
-                path = line,
-                color = scheme.scrim.copy(alpha = 0.55f),
-                style = Stroke(
-                    width = strokeWidth * 2.0f,
+            var consumed = 0f
+            var endPoint = pixelPoints.first()
+            for (index in 1 until pixelPoints.size) {
+                if (consumed >= revealLength) break
+                val start = pixelPoints[index - 1]
+                val end = pixelPoints[index]
+                val segment = segmentLengths[index - 1]
+                val fraction = ((revealLength - consumed) / segment).coerceIn(0f, 1f)
+                val drawnEnd = Offset(
+                    start.x + (end.x - start.x) * fraction,
+                    start.y + (end.y - start.y) * fraction,
+                )
+                drawLine(
+                    color = scheme.scrim.copy(alpha = 0.55f),
+                    start = start,
+                    end = drawnEnd,
+                    strokeWidth = strokeWidth * 2.0f,
                     cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-            )
-            drawPath(
-                path = line,
-                color = GameColors.CriticalGold,
-                style = Stroke(
-                    width = strokeWidth,
+                )
+                drawLine(
+                    color = GameColors.CriticalGold,
+                    start = start,
+                    end = drawnEnd,
+                    strokeWidth = strokeWidth,
                     cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-            )
-            val first = path.points.first()
-            val last = path.points.last()
+                )
+                endPoint = drawnEnd
+                consumed += segment
+            }
             drawCircle(
                 color = GameColors.CriticalGold,
                 radius = strokeWidth * 0.9f,
-                center = Offset(
-                    laneCenter(first.column, cols, cellX),
-                    laneCenter(first.row, rows, cellY),
-                ),
+                center = pixelPoints.first(),
             )
             drawCircle(
                 color = GameColors.CriticalGold,
                 radius = strokeWidth * 0.9f,
-                center = Offset(
-                    laneCenter(last.column, cols, cellX),
-                    laneCenter(last.row, rows, cellY),
-                ),
+                center = endPoint,
             )
         }
     }
@@ -603,90 +630,4 @@ private fun toneFor(symbol: Int, scheme: ColorScheme): LianliankanTone = when (s
     6 -> LianliankanTone(scheme.secondaryContainer, scheme.onSecondaryContainer)
     7 -> LianliankanTone(scheme.tertiaryContainer, scheme.onTertiaryContainer)
     else -> LianliankanTone(scheme.inverseSurface, scheme.inverseOnSurface)
-}
-
-/** 每种图案对应一种几何形状水印，配合颜色与字母使用。 */
-private fun DrawScope.drawSymbolShape(
-    shapeIndex: Int,
-    center: Offset,
-    radius: Float,
-    color: Color,
-) {
-    when (shapeIndex % SYMBOL_COUNT) {
-        0 -> drawCircle(color = color, radius = radius, center = center)
-        1 -> drawRoundRect(
-            color = color,
-            topLeft = Offset(center.x - radius, center.y - radius),
-            size = Size(radius * 2f, radius * 2f),
-            cornerRadius = CornerRadius(radius * 0.32f, radius * 0.32f),
-        )
-        2 -> {
-            val path = Path().apply {
-                moveTo(center.x, center.y - radius)
-                lineTo(center.x + radius, center.y + radius * 0.85f)
-                lineTo(center.x - radius, center.y + radius * 0.85f)
-                close()
-            }
-            drawPath(path = path, color = color)
-        }
-        3 -> {
-            val path = Path().apply {
-                moveTo(center.x, center.y - radius)
-                lineTo(center.x + radius, center.y)
-                lineTo(center.x, center.y + radius)
-                lineTo(center.x - radius, center.y)
-                close()
-            }
-            drawPath(path = path, color = color)
-        }
-        4 -> {
-            val path = Path().apply {
-                for (index in 0 until 6) {
-                    val angle = PI / 3.0 * index - PI / 2.0
-                    val x = center.x + (radius * cos(angle)).toFloat()
-                    val y = center.y + (radius * sin(angle)).toFloat()
-                    if (index == 0) moveTo(x, y) else lineTo(x, y)
-                }
-                close()
-            }
-            drawPath(path = path, color = color)
-        }
-        5 -> {
-            val path = Path().apply {
-                for (index in 0 until 10) {
-                    val currentRadius = if (index % 2 == 0) radius else radius * 0.45f
-                    val angle = -PI / 2.0 + PI / 5.0 * index
-                    val x = center.x + (currentRadius * cos(angle)).toFloat()
-                    val y = center.y + (currentRadius * sin(angle)).toFloat()
-                    if (index == 0) moveTo(x, y) else lineTo(x, y)
-                }
-                close()
-            }
-            drawPath(path = path, color = color)
-        }
-        6 -> {
-            val arm = radius * 0.78f
-            val thickness = radius * 0.34f
-            drawLine(
-                color = color,
-                start = Offset(center.x - arm, center.y),
-                end = Offset(center.x + arm, center.y),
-                strokeWidth = thickness,
-                cap = StrokeCap.Round,
-            )
-            drawLine(
-                color = color,
-                start = Offset(center.x, center.y - arm),
-                end = Offset(center.x, center.y + arm),
-                strokeWidth = thickness,
-                cap = StrokeCap.Round,
-            )
-        }
-        else -> drawCircle(
-            color = color,
-            radius = radius * 0.74f,
-            center = center,
-            style = Stroke(width = radius * 0.42f),
-        )
-    }
 }

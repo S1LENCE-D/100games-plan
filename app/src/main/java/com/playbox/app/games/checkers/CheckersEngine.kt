@@ -7,8 +7,8 @@ import kotlin.math.abs
  * 西洋跳棋（English draughts）的纯逻辑引擎。
  *
  * 规则要点：
- * - 8×8 棋盘，只有深色格（(row + column) 为奇数）可以落子；红方在下方（row 5..7），黑方在上方（row 0..2）。
- * - 红方先行，向 row 0 方向前进；黑方向 row 7 方向前进；普通棋子只能斜向前进或向前跳吃。
+ * - 8×8 棋盘，只有深色格（(row + column) 为奇数）可以落子；白方在下方（row 5..7），黑方在上方（row 0..2）。
+ * - 白方先行，向 row 0 方向前进；黑方向 row 7 方向前进；普通棋子只能斜向前进或向前跳吃。
  * - 王（king）可以斜向四个方向移动和吃子。
  * - 吃子为强制：只要存在吃子，就只能走吃子；连续跳吃必须跳到无法继续为止。
  * - 普通棋子到达对方底线即升王；跳吃到达底线时立即升王并结束本回合。
@@ -17,10 +17,10 @@ import kotlin.math.abs
  * 引擎不持有任何 Android 依赖，AI 搜索会复制棋盘而不是直接修改当前对局状态。
  */
 enum class CheckersColor {
-    RED,
+    WHITE,
     BLACK;
 
-    fun other(): CheckersColor = if (this == RED) BLACK else RED
+    fun other(): CheckersColor = if (this == WHITE) BLACK else WHITE
 }
 
 @Immutable
@@ -77,7 +77,7 @@ class CheckersEngine private constructor(initialized: Boolean) {
     private val history = mutableListOf<CheckersMove>()
     private var searchDeadlineNanos = 0L
 
-    var sideToMove: CheckersColor = CheckersColor.RED
+    var sideToMove: CheckersColor = CheckersColor.WHITE
         private set
     var lastMove: CheckersMove? = null
         private set
@@ -179,11 +179,11 @@ class CheckersEngine private constructor(initialized: Boolean) {
                 if (!isPlayable(row, column)) continue
                 when (row) {
                     in 0..2 -> board[index(row, column)] = CheckersPiece(CheckersColor.BLACK)
-                    in 5..7 -> board[index(row, column)] = CheckersPiece(CheckersColor.RED)
+                    in 5..7 -> board[index(row, column)] = CheckersPiece(CheckersColor.WHITE)
                 }
             }
         }
-        sideToMove = CheckersColor.RED
+        sideToMove = CheckersColor.WHITE
         lastMove = null
         status = CheckersStatus()
         history.clear()
@@ -382,7 +382,7 @@ class CheckersEngine private constructor(initialized: Boolean) {
         return if (piece.isKing) {
             KING_VALUE + centerBonus
         } else {
-            val advancement = if (piece.color == CheckersColor.RED) 7 - row else row
+            val advancement = if (piece.color == CheckersColor.WHITE) 7 - row else row
             MAN_VALUE + advancement * 4 + centerBonus
         }
     }
@@ -403,12 +403,12 @@ class CheckersEngine private constructor(initialized: Boolean) {
         private const val KING_VALUE = 170
         private const val MATE_SCORE = 100_000
         private const val INF = 1_000_000
-        private const val QUIESCENCE_DEPTH = 6
-        private const val DEFAULT_AI_DEPTH = 4
-        private const val DEFAULT_AI_TIME_MILLIS = 800L
+        private const val QUIESCENCE_DEPTH = 2
+        private const val DEFAULT_AI_DEPTH = 2
+        private const val DEFAULT_AI_TIME_MILLIS = 300L
 
         private val ALL_DIRECTIONS = listOf(-1 to -1, -1 to 1, 1 to -1, 1 to 1)
-        private val FORWARD_RED = listOf(-1 to -1, -1 to 1)
+        private val FORWARD_WHITE = listOf(-1 to -1, -1 to 1)
         private val FORWARD_BLACK = listOf(1 to -1, 1 to 1)
 
         /**
@@ -417,7 +417,7 @@ class CheckersEngine private constructor(initialized: Boolean) {
          */
         fun fromBoard(
             pieces: Map<CheckersPoint, CheckersPiece>,
-            sideToMove: CheckersColor = CheckersColor.RED,
+            sideToMove: CheckersColor = CheckersColor.WHITE,
         ): CheckersEngine {
             val engine = CheckersEngine(initialized = true)
             engine.board = arrayOfNulls(BOARD_CELLS)
@@ -435,10 +435,10 @@ class CheckersEngine private constructor(initialized: Boolean) {
 
         private fun isPlayable(row: Int, column: Int): Boolean = ((row + column) and 1) == 1
 
-        private fun backRank(color: CheckersColor): Int = if (color == CheckersColor.RED) 0 else 7
+        private fun backRank(color: CheckersColor): Int = if (color == CheckersColor.WHITE) 0 else 7
 
         private fun forwardDirections(color: CheckersColor): List<Pair<Int, Int>> =
-            if (color == CheckersColor.RED) FORWARD_RED else FORWARD_BLACK
+            if (color == CheckersColor.WHITE) FORWARD_WHITE else FORWARD_BLACK
 
         private fun index(row: Int, column: Int): Int = row * BOARD_SIZE + column
 

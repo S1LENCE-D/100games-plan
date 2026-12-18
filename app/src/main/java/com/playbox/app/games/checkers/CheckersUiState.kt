@@ -2,7 +2,7 @@ package com.playbox.app.games.checkers
 
 import androidx.compose.runtime.Immutable
 
-/** 西洋跳棋的对局模式：人机对战（玩家执红先行）或本地双人。 */
+/** 西洋跳棋的对局模式：人机对战（玩家执白先行）或本地双人。 */
 enum class CheckersMode {
     AI,
     LOCAL,
@@ -12,7 +12,7 @@ enum class CheckersMode {
 data class CheckersUiState(
     val board: List<CheckersPiece?> = emptyList(),
     val mode: CheckersMode = CheckersMode.AI,
-    val sideToMove: CheckersColor = CheckersColor.RED,
+    val sideToMove: CheckersColor = CheckersColor.WHITE,
     val selected: CheckersPoint? = null,
     val legalTargets: List<CheckersPoint> = emptyList(),
     val captureHints: List<CheckersPoint> = emptyList(),
@@ -30,9 +30,9 @@ data class CheckersUiState(
 ) {
     val isGameOver: Boolean get() = outcome != CheckersOutcome.ONGOING
 
-    /** 当前是否由人类操作（本地双人始终可以操作；人机模式仅红方）。 */
+    /** 当前是否由人类操作（本地双人始终可以操作；人机模式仅白方）。 */
     val humanTurn: Boolean
-        get() = !isGameOver && !isAiThinking && (mode == CheckersMode.LOCAL || sideToMove == CheckersColor.RED)
+        get() = !isGameOver && !isAiThinking && (mode == CheckersMode.LOCAL || sideToMove == CheckersColor.WHITE)
 
     /** 是否轮到真人玩家落子。 */
     val isHumanVsAi: Boolean get() = mode == CheckersMode.AI

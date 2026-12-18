@@ -47,9 +47,9 @@ object GameTextStyles {
     val klotskiCao = TextStyle(fontFamily = AppFontFamily, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
     val clue = TextStyle(
         fontFamily = AppFontFamily,
-        fontSize = 10.sp,
-        lineHeight = 11.sp,
-        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 16.sp,
+        fontWeight = FontWeight.Bold,
         fontFeatureSettings = TABULAR_NUMBERS,
     )
 }

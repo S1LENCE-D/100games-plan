@@ -531,24 +531,58 @@ private fun DrawScope.drawUnifiedGlyph(
         }
 
         GameId.POINT24 -> {
-            line(4f, 6f, 8f, 6f)
-            line(8f, 6f, 8f, 11f)
-            line(8f, 11f, 4f, 11f)
-            line(4f, 11f, 4f, 18f)
-            line(4f, 18f, 9f, 18f)
-            line(14f, 18f, 14f, 9f)
-            line(14f, 9f, 11f, 14f)
-            line(11f, 14f, 18f, 14f)
+            // 叠放的牌堆 + 一张写有 24 的牌面。
+            drawRoundRect(
+                color = ink.copy(alpha = 0.20f),
+                topLeft = p(6.8f, 2.4f),
+                size = Size(12.2f * unit, 14.6f * unit),
+                cornerRadius = CornerRadius(2f * unit, 2f * unit),
+            )
+            drawRoundRect(
+                color = ink.copy(alpha = 0.36f),
+                topLeft = p(5.2f, 3.5f),
+                size = Size(12.2f * unit, 14.6f * unit),
+                cornerRadius = CornerRadius(2f * unit, 2f * unit),
+            )
+            drawRoundRect(
+                color = container,
+                topLeft = p(3.6f, 4.8f),
+                size = Size(16.8f * unit, 16.4f * unit),
+                cornerRadius = CornerRadius(2.4f * unit, 2.4f * unit),
+            )
+            drawRoundRect(
+                color = ink,
+                topLeft = p(3.6f, 4.8f),
+                size = Size(16.8f * unit, 16.4f * unit),
+                cornerRadius = CornerRadius(2.4f * unit, 2.4f * unit),
+                style = Stroke(width = stroke * 0.85f),
+            )
+            // "2"
+            line(6.6f, 8.2f, 10f, 8.2f)
+            line(10f, 8.2f, 10f, 12.4f)
+            line(10f, 12.4f, 6.6f, 12.4f)
+            line(6.6f, 12.4f, 6.6f, 17f)
+            line(6.6f, 17f, 10f, 17f)
+            // "4"
+            line(15.5f, 8.2f, 12.3f, 13.2f)
+            line(12.3f, 13.2f, 16.5f, 13.2f)
+            line(15.5f, 8.2f, 15.5f, 17.1f)
         }
 
         GameId.HANOI -> {
-            line(3f, 19f, 21f, 19f)
-            line(6f, 19f, 6f, 6f)
-            line(12f, 19f, 12f, 8f)
-            line(18f, 19f, 18f, 6f)
-            block(4f, 15f, 12f, 2.6f, 0.85f)
-            block(6f, 11.4f, 8f, 2.6f, 0.62f)
-            block(8f, 7.8f, 4f, 2.6f, 0.42f)
+            // 三根细柱 + 左侧递减的圆盘塔，避免看成柱状图。
+            line(3f, 20.4f, 21f, 20.4f)
+            line(6f, 20.4f, 6f, 8.4f)
+            line(12f, 20.4f, 12f, 8.4f)
+            line(18f, 20.4f, 18f, 8.4f)
+            block(1.6f, 16.6f, 8.8f, 2.2f, 1f)
+            block(2.8f, 14f, 6.4f, 2.2f, 0.82f)
+            drawRoundRect(
+                color = accent,
+                topLeft = p(4.2f, 11.4f),
+                size = Size(3.6f * unit, 2.2f * unit),
+                cornerRadius = CornerRadius(unit * 1.2f, unit * 1.2f),
+            )
         }
     }
 }

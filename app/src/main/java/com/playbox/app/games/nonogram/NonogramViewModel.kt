@@ -92,10 +92,13 @@ class NonogramViewModel(
     }
 
     fun hint() {
-        if (!_uiState.value.canPlay || !engine.hint()) return
-        val state = _uiState.value.copy(
+        val current = _uiState.value
+        if (!current.canPlay || current.hintsRemaining <= 0) return
+        if (!engine.hint()) return
+        val state = current.copy(
             cells = engine.cells,
             moves = engine.moves,
+            hintsRemaining = current.hintsRemaining - 1,
             solved = engine.solved,
             score = engine.score(),
         )
