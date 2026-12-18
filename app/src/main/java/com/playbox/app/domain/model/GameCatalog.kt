@@ -284,6 +284,90 @@ object GameCatalog {
             category = GameCategory.CASUAL,
             lowerScoreIsBetter = true,
         ),
+        GameInfo(
+            id = GameId.CHECKERS,
+            name = "西洋跳棋",
+            tagline = "斜走跳吃，升王制胜",
+            rules = listOf(
+                "8×8 棋盘，深色格为可走区域；普通棋子只能斜向前进一格。",
+                "跳过相邻的对方棋子落到后方空格即可吃掉它；连续可跳时必须继续跳。",
+                "到达底线升为王，王可以斜向前后移动和跳跃。",
+                "吃光对方棋子或让对方无子可动即获胜；支持人机对战与双人同屏。",
+            ),
+            category = GameCategory.STRATEGY,
+        ),
+        GameInfo(
+            id = GameId.KLONDIKE,
+            name = "纸牌接龙",
+            tagline = "红黑交替，四花归位",
+            rules = listOf(
+                "点击牌堆翻牌；牌面朝上的牌可移到同花色递增的收牌区，或红黑交替递减的牌列。",
+                "牌列只能把牌放到点数大 1 且颜色相反的牌上；空列只能放 K。",
+                "点击选中废牌堆或牌列中的明牌，再点击目标牌列、收牌区或空列移动；支持自动收牌。",
+                "把 52 张牌全部按花色从 A 到 K 收齐即获胜；支持撤回与换新牌局。",
+            ),
+            category = GameCategory.CASUAL,
+        ),
+        GameInfo(
+            id = GameId.NONOGRAM,
+            name = "数织",
+            tagline = "行与列的数字，画出隐藏图案",
+            rules = listOf(
+                "棋盘上方和左侧的数字表示该列/行连续填充格的长度与顺序。",
+                "点击格子依次切换空白、填充和标记 ×；数字组之间至少隔一个空格。",
+                "所有填充格与数字提示完全一致即完成。",
+                "支持多种尺寸与难度，按步数记录成绩。",
+            ),
+            category = GameCategory.PUZZLE,
+        ),
+        GameInfo(
+            id = GameId.LIANLIAN,
+            name = "连连看",
+            tagline = "两张相同图案，最多三次转弯",
+            rules = listOf(
+                "点击两张相同的图案牌，若它们之间能用不超过两次转弯的路径连接即可消除。",
+                "路径只能经过空格，不能穿过其他牌。",
+                "全部牌消除即获胜；可洗牌和提示，剩余牌越少越接近胜利。",
+                "每关有随机布局，步数、洗牌和提示次数都会影响最终成绩；全部消除还有额外奖励。",
+            ),
+            category = GameCategory.PUZZLE,
+        ),
+        GameInfo(
+            id = GameId.MASTERMIND,
+            name = "珠玑妙算",
+            tagline = "猜出颜色序列，破解密码",
+            rules = listOf(
+                "密码由 4 个彩色圆珠组成，颜色可以重复。",
+                "每次提交后，黑色提示表示颜色和位置都正确，白色提示表示颜色正确但位置不同。",
+                "在限定次数内猜中全部位置即获胜；尝试次数越少成绩越好。",
+                "支持简单、普通、困难三档难度。",
+            ),
+            category = GameCategory.PUZZLE,
+        ),
+        GameInfo(
+            id = GameId.POINT24,
+            name = "24 点",
+            tagline = "四张牌，加减乘除凑出 24",
+            rules = listOf(
+                "每局随机给出 4 个 1–13 的数字，每题保证有解。",
+                "每个数字必须且只能使用一次，可用加、减、乘、除和括号组合。",
+                "点击数字和运算符拼接算式，结果等于 24 即通过。",
+                "支持提示、跳过和重置；每题基础 1000 分，合成和提示次数会扣分，最低 100 分。",
+            ),
+            category = GameCategory.PUZZLE,
+        ),
+        GameInfo(
+            id = GameId.HANOI,
+            name = "汉诺塔",
+            tagline = "移动圆盘，把所有圆盘移到目标柱",
+            rules = listOf(
+                "每次只能移动一只最上方的圆盘，大盘不能压在小盘上。",
+                "点击一根柱子拿起顶部圆盘，再点击目标柱放下。",
+                "把全部圆盘从起始柱移到目标柱即获胜；所需步数越少成绩越好。",
+                "提供 3–7 个圆盘的选择，最少步数为 2ⁿ − 1。",
+            ),
+            category = GameCategory.PUZZLE,
+        ),
     )
 
     private val byId: Map<GameId, GameInfo> = all.associateBy(GameInfo::id)

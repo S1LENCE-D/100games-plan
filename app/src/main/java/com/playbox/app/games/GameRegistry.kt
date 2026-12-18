@@ -31,6 +31,13 @@ object GameRegistry {
         GameId.KLOTSKI,
         GameId.WHACK_A_MOLE,
         GameId.EATCAT,
+        GameId.CHECKERS,
+        GameId.KLONDIKE,
+        GameId.NONOGRAM,
+        GameId.LIANLIAN,
+        GameId.MASTERMIND,
+        GameId.POINT24,
+        GameId.HANOI,
     )
 
     fun isPlayable(gameId: GameId): Boolean = gameId in playableGames

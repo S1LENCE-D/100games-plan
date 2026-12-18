@@ -453,5 +453,102 @@ private fun DrawScope.drawUnifiedGlyph(
             }
             drawPath(path = bolt, color = ink)
         }
+
+        GameId.CHECKERS -> {
+            line(4f, 6f, 20f, 6f)
+            line(4f, 12f, 20f, 12f)
+            line(4f, 18f, 20f, 18f)
+            line(6f, 4f, 6f, 20f)
+            line(12f, 4f, 12f, 20f)
+            line(18f, 4f, 18f, 20f)
+            drawCircle(color = accent, radius = 3.2f * unit, center = p(9f, 9f))
+            drawCircle(color = secondaryAccent, radius = 3.2f * unit, center = p(15f, 15f))
+            drawCircle(color = ink, radius = 1.2f * unit, center = p(9f, 9f))
+            drawCircle(color = ink, radius = 1.2f * unit, center = p(15f, 15f))
+        }
+
+        GameId.KLONDIKE -> {
+            drawRoundRect(
+                color = accent.copy(alpha = 0.55f),
+                topLeft = p(4f, 6f),
+                size = Size(10f * unit, 14f * unit),
+                cornerRadius = CornerRadius(2f * unit),
+            )
+            drawRoundRect(
+                color = ink,
+                topLeft = p(8f, 4f),
+                size = Size(11f * unit, 15f * unit),
+                cornerRadius = CornerRadius(2f * unit),
+                style = Stroke(width = 1.2f * unit),
+            )
+            drawCircle(color = secondaryAccent, radius = 2f * unit, center = p(13.5f, 11.5f))
+        }
+
+        GameId.NONOGRAM -> {
+            val filled = listOf(0 to 1, 0 to 2, 1 to 0, 1 to 2, 2 to 1, 2 to 2)
+            for (row in 0..2) {
+                for (column in 0..2) {
+                    val isFilled = (column to row) in filled
+                    drawRoundRect(
+                        color = if (isFilled) ink else ink.copy(alpha = 0.18f),
+                        topLeft = p(4f + column * 5.4f, 4f + row * 5.4f),
+                        size = Size(4.6f * unit, 4.6f * unit),
+                        cornerRadius = CornerRadius(0.8f * unit),
+                    )
+                }
+            }
+        }
+
+        GameId.LIANLIAN -> {
+            for (row in 0..1) {
+                for (column in 0..1) {
+                    val x = 4f + column * 8f
+                    val y = 4f + row * 8f
+                    drawRoundRect(
+                        color = if ((row + column) % 2 == 0) ink else secondaryAccent,
+                        topLeft = p(x, y),
+                        size = Size(7f * unit, 7f * unit),
+                        cornerRadius = CornerRadius(1.6f * unit),
+                    )
+                    drawCircle(
+                        color = container,
+                        radius = 1.6f * unit,
+                        center = p(x + 3.5f, y + 3.5f),
+                    )
+                }
+            }
+            line(3f, 12f, 21f, 12f)
+        }
+
+        GameId.MASTERMIND -> {
+            val colors = listOf(ink, accent, secondaryAccent, ink.copy(alpha = 0.5f))
+            colors.forEachIndexed { index, color ->
+                drawCircle(color = color, radius = 2.2f * unit, center = p(5.2f + index * 4.55f, 9f))
+            }
+            drawCircle(color = ink, radius = 1.4f * unit, center = p(9.5f, 17f))
+            drawCircle(color = ink.copy(alpha = 0.35f), radius = 1.4f * unit, center = p(14.5f, 17f))
+            line(4f, 20.5f, 20f, 20.5f)
+        }
+
+        GameId.POINT24 -> {
+            line(4f, 6f, 8f, 6f)
+            line(8f, 6f, 8f, 11f)
+            line(8f, 11f, 4f, 11f)
+            line(4f, 11f, 4f, 18f)
+            line(4f, 18f, 9f, 18f)
+            line(14f, 18f, 14f, 9f)
+            line(14f, 9f, 11f, 14f)
+            line(11f, 14f, 18f, 14f)
+        }
+
+        GameId.HANOI -> {
+            line(3f, 19f, 21f, 19f)
+            line(6f, 19f, 6f, 6f)
+            line(12f, 19f, 12f, 8f)
+            line(18f, 19f, 18f, 6f)
+            block(4f, 15f, 12f, 2.6f, 0.85f)
+            block(6f, 11.4f, 8f, 2.6f, 0.62f)
+            block(8f, 7.8f, 4f, 2.6f, 0.42f)
+        }
     }
 }

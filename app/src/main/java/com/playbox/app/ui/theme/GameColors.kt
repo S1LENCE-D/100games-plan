@@ -95,4 +95,22 @@ object GameColors {
     // 打地鼠
     val WhackBoard = Color(0xFF294738)
     val WhackHitGold = Color(0xFFFFD27A)
+
+    // 纸牌接龙
+    val KlondikeRed = Color(0xFFC9343B)
+    val KlondikeInk = Color(0xFF20242B)
+    val KlondikeFace = Color(0xFFFBF7EC)
+    val KlondikeFaceBorder = Color(0xFFB8A98C)
+    val KlondikeBack = Color(0xFF28527A)
+    val KlondikeBackPattern = Color(0xFF7AA7C7)
+
+    // 珠玑妙算
+    val MastermindColors = listOf(
+        Color(0xFFE45B5B),
+        Color(0xFFE8834A),
+        Color(0xFFF2C14E),
+        Color(0xFF43B581),
+        Color(0xFF4B8BE5),
+        Color(0xFFB26AD4),
+    )
 }

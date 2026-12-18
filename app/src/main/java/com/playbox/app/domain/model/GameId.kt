@@ -29,6 +29,13 @@ enum class GameId(val slug: String) {
     KLOTSKI("klotski"),
     WHACK_A_MOLE("whack_a_mole"),
     EATCAT("eatcat"),
+    CHECKERS("checkers"),
+    KLONDIKE("klondike"),
+    NONOGRAM("nonogram"),
+    LIANLIAN("lianliankan"),
+    MASTERMIND("mastermind"),
+    POINT24("24point"),
+    HANOI("hanoi"),
     ;
 
     companion object {

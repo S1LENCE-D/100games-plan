@@ -48,6 +48,13 @@ import com.playbox.app.games.reaction.ReactionRouteScreen
 import com.playbox.app.games.sudoku.SudokuRouteScreen
 import com.playbox.app.games.snake.SnakeRouteScreen
 import com.playbox.app.games.tetris.TetrisRouteScreen
+import com.playbox.app.games.hanoi.HanoiRouteScreen
+import com.playbox.app.games.checkers.CheckersRouteScreen
+import com.playbox.app.games.lianliankan.LianliankanRouteScreen
+import com.playbox.app.games.point24.Point24RouteScreen
+import com.playbox.app.games.mastermind.MastermindRouteScreen
+import com.playbox.app.games.nonogram.NonogramRouteScreen
+import com.playbox.app.games.klondike.KlondikeRouteScreen
 import com.playbox.app.ui.components.EmptyState
 import com.playbox.app.ui.components.game.SupportPromptDialog
 import kotlinx.coroutines.CancellationException
@@ -243,6 +250,41 @@ fun GameHostScreen(
             )
 
             GameId.LIQUID_SORT -> LiquidSortRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.HANOI -> HanoiRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.CHECKERS -> CheckersRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.LIANLIAN -> LianliankanRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.POINT24 -> Point24RouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.MASTERMIND -> MastermindRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.NONOGRAM -> NonogramRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.KLONDIKE -> KlondikeRouteScreen(
                 container = container,
                 onExit = requestExit,
             )

@@ -45,4 +45,11 @@ object GameTextStyles {
     val battleEventLarge = TextStyle(fontFamily = AppFontFamily, fontSize = 23.sp, fontWeight = FontWeight.Bold)
     val klotskiPiece = TextStyle(fontFamily = AppFontFamily, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     val klotskiCao = TextStyle(fontFamily = AppFontFamily, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+    val clue = TextStyle(
+        fontFamily = AppFontFamily,
+        fontSize = 10.sp,
+        lineHeight = 11.sp,
+        fontWeight = FontWeight.Medium,
+        fontFeatureSettings = TABULAR_NUMBERS,
+    )
 }
