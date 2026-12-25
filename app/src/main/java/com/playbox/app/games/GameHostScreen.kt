@@ -49,6 +49,13 @@ import com.playbox.app.games.sudoku.SudokuRouteScreen
 import com.playbox.app.games.snake.SnakeRouteScreen
 import com.playbox.app.games.tetris.TetrisRouteScreen
 import com.playbox.app.games.hanoi.HanoiRouteScreen
+import com.playbox.app.games.pinball.PinballRouteScreen
+import com.playbox.app.games.stacktower.StackTowerRouteScreen
+import com.playbox.app.games.spider.SpiderRouteScreen
+import com.playbox.app.games.freecell.FreeCellRouteScreen
+import com.playbox.app.games.bubbleshooter.BubbleShooterRouteScreen
+import com.playbox.app.games.match3.Match3RouteScreen
+import com.playbox.app.games.down100.Down100RouteScreen
 import com.playbox.app.games.checkers.CheckersRouteScreen
 import com.playbox.app.games.lianliankan.LianliankanRouteScreen
 import com.playbox.app.games.point24.Point24RouteScreen
@@ -255,6 +262,41 @@ fun GameHostScreen(
             )
 
             GameId.HANOI -> HanoiRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.PINBALL -> PinballRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.STACK_TOWER -> StackTowerRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.SPIDER -> SpiderRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.FREECELL -> FreeCellRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.BUBBLE_SHOOTER -> BubbleShooterRouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.MATCH3 -> Match3RouteScreen(
+                container = container,
+                onExit = requestExit,
+            )
+
+            GameId.DOWN_100 -> Down100RouteScreen(
                 container = container,
                 onExit = requestExit,
             )

@@ -368,6 +368,90 @@ object GameCatalog {
             ),
             category = GameCategory.PUZZLE,
         ),
+        GameInfo(
+            id = GameId.FREECELL,
+            name = "空当接龙",
+            tagline = "四个空当，整副牌归位",
+            rules = listOf(
+                "使用四个空当格临时存放纸牌，把整副 52 张牌按花色从 A 到 K 移到四个收牌区。",
+                "牌列按红黑交替、点数递减叠放；空列可以放任意牌。",
+                "点击选中牌，再点击目标空当、牌列或收牌区移动；支持撤销。",
+                "全部纸牌收入收牌区即获胜；步数越少成绩越好。",
+            ),
+            category = GameCategory.CASUAL,
+        ),
+        GameInfo(
+            id = GameId.SPIDER,
+            name = "蜘蛛纸牌",
+            tagline = "十列牌堆，整理同花顺",
+            rules = listOf(
+                "104 张黑桃牌分成十列，按同花色从 K 到 A 递减排列，完成一整列即可收走。",
+                "点击发牌堆发一轮牌；有空列时不能发牌，空列可以放任意牌组。",
+                "把全部纸牌按花色收完即获胜。",
+                "步数越少，成绩越好。",
+            ),
+            category = GameCategory.CASUAL,
+        ),
+        GameInfo(
+            id = GameId.BUBBLE_SHOOTER,
+            name = "泡泡龙",
+            tagline = "瞄准发射，三连消除",
+            rules = listOf(
+                "拖动或点击棋盘瞄准，射出的泡泡与相邻同色泡泡连接，三个及以上即可消除。",
+                "消除后与顶部断开的泡泡会一起掉落；消除每颗 10 分，掉落每颗 20 分。",
+                "泡泡落到最下方红色警戒线时结束；清空全部泡泡额外获得 100 分。",
+                "支持瞄准线、下一颗预览和重新开始。",
+            ),
+            category = GameCategory.ARCADE,
+        ),
+        GameInfo(
+            id = GameId.PINBALL,
+            name = "弹球",
+            tagline = "控制挡板，撞击缓冲柱",
+            rules = listOf(
+                "按住棋盘左半边或右半边控制左右挡板，把小球弹回桌面。",
+                "小球撞击三个缓冲柱会得分，得分因缓冲柱而异。",
+                "每局三条球，小球从底部漏出会失去一条球。",
+                "挡板尽量向上弹球，争取更高分；三条球用完结束。",
+            ),
+            category = GameCategory.ARCADE,
+        ),
+        GameInfo(
+            id = GameId.STACK_TOWER,
+            name = "叠叠塔",
+            tagline = "对齐方块，叠得更高",
+            rules = listOf(
+                "点击屏幕放下移动中的方块，尽量让新方块与下方方块对齐。",
+                "与塔顶重叠的部分会保留并得 1 分，悬空部分被切掉；重叠越宽，塔顶越稳。",
+                "方块与塔顶完全没有重叠时结束；方块会逐渐加速。",
+                "叠得越高成绩越好；对得越准，塔顶越宽越稳。",
+            ),
+            category = GameCategory.ARCADE,
+        ),
+        GameInfo(
+            id = GameId.DOWN_100,
+            name = "是男人就下100层",
+            tagline = "不断下落，躲开危险",
+            rules = listOf(
+                "控制角色左右移动，落到下一层平台；平台会持续向上滚动。",
+                "平台有传送带、弹跳、脆弱和尖刺等类型；每下降一层得 1 分。",
+                "掉出屏幕、被平台顶到天花板或踩到尖刺即失败；到达第 100 层通关。",
+                "下得越深分数越高，挑战自己的最深层数。",
+            ),
+            category = GameCategory.ARCADE,
+        ),
+        GameInfo(
+            id = GameId.MATCH3,
+            name = "三消",
+            tagline = "交换宝石，三连消除",
+            rules = listOf(
+                "交换相邻的两个宝石，使三个或更多同色宝石连成一线即可消除。",
+                "消除后上方宝石下落并补充新宝石；连锁消除可获得额外分数。",
+                "在限定步数内达到目标分数过关；步数用完未达标则失败。",
+                "没有可消除的交换时自动重排棋盘；支持重新开始。",
+            ),
+            category = GameCategory.PUZZLE,
+        ),
     )
 
     private val byId: Map<GameId, GameInfo> = all.associateBy(GameInfo::id)

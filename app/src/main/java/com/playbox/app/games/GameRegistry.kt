@@ -38,6 +38,13 @@ object GameRegistry {
         GameId.MASTERMIND,
         GameId.POINT24,
         GameId.HANOI,
+        GameId.PINBALL,
+        GameId.STACK_TOWER,
+        GameId.SPIDER,
+        GameId.FREECELL,
+        GameId.BUBBLE_SHOOTER,
+        GameId.MATCH3,
+        GameId.DOWN_100,
     )
 
     fun isPlayable(gameId: GameId): Boolean = gameId in playableGames

@@ -36,6 +36,13 @@ enum class GameId(val slug: String) {
     MASTERMIND("mastermind"),
     POINT24("24point"),
     HANOI("hanoi"),
+    FREECELL("freecell"),
+    SPIDER("spider"),
+    BUBBLE_SHOOTER("bubble_shooter"),
+    PINBALL("pinball"),
+    STACK_TOWER("stack_tower"),
+    DOWN_100("down_100"),
+    MATCH3("match3"),
     ;
 
     companion object {

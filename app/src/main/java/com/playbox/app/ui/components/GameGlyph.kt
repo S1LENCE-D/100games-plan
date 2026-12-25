@@ -70,6 +70,7 @@ fun GameGlyph(
                 dinoSprite = dinoSprite,
             )
         }
+
     }
 }
 
@@ -584,5 +585,105 @@ private fun DrawScope.drawUnifiedGlyph(
                 cornerRadius = CornerRadius(unit * 1.2f, unit * 1.2f),
             )
         }
+
+
+        GameId.FREECELL -> {
+            // 四个空当格 + 下方两列纸牌。
+            for (column in 0..3) {
+                drawRoundRect(
+                    color = ink.copy(alpha = 0.35f),
+                    topLeft = p(2.5f + column * 5.2f, 3.5f),
+                    size = Size(4.2f * unit, 5.2f * unit),
+                    cornerRadius = CornerRadius(1f * unit),
+                    style = Stroke(width = stroke * 0.7f),
+                )
+            }
+            drawRoundRect(
+                color = ink,
+                topLeft = p(3.5f, 11f),
+                size = Size(7.5f * unit, 10f * unit),
+                cornerRadius = CornerRadius(1.4f * unit),
+                style = Stroke(width = stroke * 0.8f),
+            )
+            drawRoundRect(
+                color = accent,
+                topLeft = p(13f, 11f),
+                size = Size(7.5f * unit, 10f * unit),
+                cornerRadius = CornerRadius(1.4f * unit),
+            )
+        }
+
+        GameId.SPIDER -> {
+            // 三列递减的纸牌，表示蜘蛛纸牌的多列牌堆。
+            for (column in 0..2) {
+                val height = 9f + column * 2f
+                drawRoundRect(
+                    color = if (column == 1) accent else ink,
+                    topLeft = p(3.5f + column * 6.2f, 4f + (13f - height) * 0.3f),
+                    size = Size(5.2f * unit, height * unit),
+                    cornerRadius = CornerRadius(1.2f * unit),
+                    style = Stroke(width = stroke * 0.8f, join = StrokeJoin.Round),
+                )
+            }
+        }
+
+        GameId.BUBBLE_SHOOTER -> {
+            val bubbles = listOf(5f to 6.5f, 11.8f to 6.5f, 18.6f to 6.5f, 8.4f to 12f, 15.2f to 12f)
+            bubbles.forEachIndexed { index, (x, y) ->
+                drawCircle(
+                    color = if (index % 2 == 0) accent else ink,
+                    radius = 2.7f * unit,
+                    center = p(x, y),
+                )
+                drawCircle(
+                    color = container,
+                    radius = 0.9f * unit,
+                    center = p(x - 0.9f, y - 0.9f),
+                )
+            }
+            drawLine(ink, p(12f, 21f), p(14.5f, 16.5f), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawCircle(ink, radius = 1.8f * unit, center = p(12f, 21f))
+        }
+
+        GameId.PINBALL -> {
+            // 两个缓冲柱 + 小球 + 下方两块挡板。
+            drawCircle(ink, radius = 2.8f * unit, center = p(7f, 8f))
+            drawCircle(accent, radius = 2.8f * unit, center = p(17f, 8f))
+            drawCircle(secondaryAccent, radius = 1.8f * unit, center = p(12.2f, 14.5f))
+            drawLine(ink, p(4f, 20f), p(9.8f, 17.8f), strokeWidth = stroke * 1.1f, cap = StrokeCap.Round)
+            drawLine(ink, p(20f, 20f), p(14.2f, 17.8f), strokeWidth = stroke * 1.1f, cap = StrokeCap.Round)
+        }
+
+        GameId.STACK_TOWER -> {
+            // 叠叠塔：三层错落的长条 + 顶部吊钩。
+            block(3.8f, 15.6f, 9.6f, 3.4f, 0.45f)
+            block(7.4f, 11.6f, 10.4f, 3.4f, 0.7f)
+            block(5.2f, 7.6f, 9.4f, 3.4f, 0.9f)
+            drawCircle(accent, radius = 1.7f * unit, center = p(12f, 4.8f))
+            line(12f, 6.5f, 12f, 9.4f)
+        }
+
+        GameId.DOWN_100 -> {
+            // 梯子平台 + 向下箭头与小球。
+            line(4f, 6f, 20f, 6f)
+            line(4f, 11f, 20f, 11f)
+            line(4f, 16f, 20f, 16f)
+            line(7f, 6f, 7f, 16f)
+            line(17f, 6f, 17f, 16f)
+            drawLine(ink, p(12f, 7.8f), p(12f, 14.2f), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(ink, p(12f, 14.2f), p(9.4f, 11.6f), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(ink, p(12f, 14.2f), p(14.6f, 11.6f), strokeWidth = stroke, cap = StrokeCap.Round)
+        }
+
+        GameId.MATCH3 -> {
+            // 三个可交换的彩色宝石与消除小光点。
+            drawCircle(accent, radius = 3.2f * unit, center = p(6.5f, 8f))
+            drawCircle(ink, radius = 3.2f * unit, center = p(12f, 14f))
+            drawCircle(secondaryAccent, radius = 3.2f * unit, center = p(17.5f, 8f))
+            drawCircle(ink, radius = 0.9f * unit, center = p(5.2f, 6.7f))
+            drawCircle(ink, radius = 0.9f * unit, center = p(16.2f, 6.7f))
+            drawCircle(accent, radius = 0.9f * unit, center = p(10.8f, 12.8f))
+        }
+
     }
 }
