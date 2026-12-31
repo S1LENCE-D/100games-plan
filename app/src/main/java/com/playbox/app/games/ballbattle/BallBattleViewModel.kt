@@ -169,28 +169,25 @@ class BallBattleViewModel(
     }
 
     private fun startLoop() {
-        startGameLoop(
-            intervalMillis = { 16L },
-            onTick = {
-                val state = _uiState.value
-                val battleEngine = engine
-                if (battleEngine != null && !state.isPaused && state.phase == BallBattlePhase.BATTLE) {
-                    battleEngine.step(16L)
-                    val snapshot = battleEngine.snapshot()
-                    val pulse = snapshot.collisionPulse
-                    if (pulse && !lastPulse) FeedbackController.tap()
-                    lastPulse = pulse
-                    _uiState.update {
-                        it.copy(
-                            snapshot = snapshot,
-                            winner = snapshot.winner,
-                            score = if (snapshot.isFinished) battleEngine.currentScore else 0,
-                        )
-                    }
-                    if (snapshot.isFinished) finishGame()
+        startFrameLoop { deltaMillis ->
+            val state = _uiState.value
+            val battleEngine = engine
+            if (battleEngine != null && !state.isPaused && state.phase == BallBattlePhase.BATTLE) {
+                battleEngine.step(deltaMillis)
+                val snapshot = battleEngine.snapshot()
+                val pulse = snapshot.collisionPulse
+                if (pulse && !lastPulse) FeedbackController.tap()
+                lastPulse = pulse
+                _uiState.update {
+                    it.copy(
+                        snapshot = snapshot,
+                        winner = snapshot.winner,
+                        score = if (snapshot.isFinished) battleEngine.currentScore else 0,
+                    )
                 }
-            },
-        )
+                if (snapshot.isFinished) finishGame()
+            }
+        }
     }
 
     private fun finishGame() {

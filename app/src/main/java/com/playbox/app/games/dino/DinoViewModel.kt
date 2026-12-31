@@ -78,17 +78,14 @@ class DinoViewModel(
     }
 
     private fun startLoop() {
-        startGameLoop(
-            intervalMillis = { 16L },
-            onTick = {
-                val state = _uiState.value
-                if (state.hasStarted && !state.isPaused && !state.isGameOver) {
-                    engine.update(0.016f)
-                    syncState()
-                    if (engine.isGameOver) finishGame()
-                }
-            },
-        )
+        startFrameLoop { deltaMillis ->
+            val state = _uiState.value
+            if (state.hasStarted && !state.isPaused && !state.isGameOver) {
+                engine.update(deltaMillis / 1000f)
+                syncState()
+                if (engine.isGameOver) finishGame()
+            }
+        }
     }
 
     private fun finishGame() {

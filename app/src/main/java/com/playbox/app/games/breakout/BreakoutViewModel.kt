@@ -75,32 +75,29 @@ class BreakoutViewModel(
     }
 
     private fun startBreakoutLoop() {
-        startGameLoop(
-            intervalMillis = { 16L },
-            onTick = {
-                val state = _uiState.value
-                if (!state.isPaused && !state.isGameOver) {
-                    val scoreBefore = engine.currentScore
-                    val livesBefore = engine.currentLives
-                    engine.tick(16L)
-                    if (engine.currentScore > scoreBefore) FeedbackController.merge()
-                    if (engine.currentLives < livesBefore) FeedbackController.error()
-                    _uiState.update { current ->
-                        current.copy(
-                            bricks = engine.currentBricks,
-                            ballX = engine.currentBallX,
-                            ballY = engine.currentBallY,
-                            paddleCenter = engine.currentPaddleCenter,
-                            score = engine.currentScore,
-                            lives = engine.currentLives,
-                            isWon = engine.isWon,
-                            isGameOver = engine.isGameOver,
-                        )
-                    }
-                    if (engine.isGameOver) finishGame(engine.isWon)
+        startFrameLoop { deltaMillis ->
+            val state = _uiState.value
+            if (!state.isPaused && !state.isGameOver) {
+                val scoreBefore = engine.currentScore
+                val livesBefore = engine.currentLives
+                engine.tick(deltaMillis)
+                if (engine.currentScore > scoreBefore) FeedbackController.merge()
+                if (engine.currentLives < livesBefore) FeedbackController.error()
+                _uiState.update { current ->
+                    current.copy(
+                        bricks = engine.currentBricks,
+                        ballX = engine.currentBallX,
+                        ballY = engine.currentBallY,
+                        paddleCenter = engine.currentPaddleCenter,
+                        score = engine.currentScore,
+                        lives = engine.currentLives,
+                        isWon = engine.isWon,
+                        isGameOver = engine.isGameOver,
+                    )
                 }
-            },
-        )
+                if (engine.isGameOver) finishGame(engine.isWon)
+            }
+        }
     }
 
     private fun finishGame(won: Boolean) {

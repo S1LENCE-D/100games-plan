@@ -19,7 +19,11 @@ import kotlinx.coroutines.launch
 
 /**
  * 游戏 ViewModel 的公共职责：最高分订阅、最近游玩、一局结束后的结算写入、
- * 以及统一固定 tick 循环的生命周期管理。具体棋盘规则仍由各游戏纯逻辑引擎负责。
+ * 以及游戏循环的生命周期管理。具体棋盘规则仍由各游戏纯逻辑引擎负责。
+ *
+ * 循环分两种：
+ * - [startGameLoop]：固定间隔 tick，给贪吃蛇、俄罗斯方块、计时类游戏用；
+ * - [startFrameLoop]：跟随 vsync 的逐帧循环，给打砖块、小恐龙、小球对对碰这类实时游戏用。
  */
 abstract class BaseGameViewModel(
     val gameId: GameId,
@@ -37,6 +41,7 @@ abstract class BaseGameViewModel(
         )
 
     private var gameLoopJob: Job? = null
+    private var frameLoop: FrameLoop? = null
     private var openedMarked = false
 
     private val _tutorialSeen = MutableStateFlow<Boolean?>(null)
@@ -102,7 +107,7 @@ abstract class BaseGameViewModel(
         intervalMillis: () -> Long,
         onTick: () -> Unit,
     ) {
-        gameLoopJob?.cancel()
+        stopGameLoop()
         gameLoopJob = viewModelScope.launch {
             try {
                 GameLoop(
@@ -117,9 +122,29 @@ abstract class BaseGameViewModel(
         }
     }
 
+    /**
+     * 启动跟随屏幕刷新（vsync）的实时游戏循环。
+     * 每次帧回调把这一帧的真实间隔（毫秒）交给 [onFrame] 推进引擎。
+     */
+    protected fun startFrameLoop(onFrame: (deltaMillis: Long) -> Unit) {
+        stopGameLoop()
+        val loop = FrameLoop { deltaMillis ->
+            try {
+                onFrame(deltaMillis)
+            } catch (throwable: Throwable) {
+                AppLogger.error("GameLoop", "游戏帧循环异常：${gameId.slug}", throwable)
+                stopGameLoop()
+            }
+        }
+        frameLoop = loop
+        loop.start()
+    }
+
     protected fun stopGameLoop() {
         gameLoopJob?.cancel()
         gameLoopJob = null
+        frameLoop?.stop()
+        frameLoop = null
     }
 
     override fun onCleared() {
