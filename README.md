@@ -6,11 +6,16 @@
 
 [下载最新版 APK](https://github.com/S1LENCE-D/100games-plan/releases/latest)
 
-当前版本：**V1.37**
+当前版本：**V1.37.1**
 
 100Games Plan 是一款使用 Kotlin + Jetpack Compose + Material 3 构建的原生 Android 小游戏合集。大部分游戏使用 Compose Canvas、手势与协程实现；「吃掉小猫猫」是本地打包的离线网页音游，通过 WebView 集成并由原生层读取网页得分与 CPS。
 
 项目预计收录 **100 个有意思的小游戏**。如果遇到问题、想推荐游戏，或者有新的玩法点子，欢迎多提 [Issues](https://github.com/S1LENCE-D/100games-plan/issues)。
+
+## V1.37.1 体验优化
+
+- 弹球：挡板可稳定弹起小球，新增目标点、倍率与额外球奖励
+- 泡泡龙：掉落小球加入逐渐下落并淡出的动画
 
 ## V1.37 新增内容
 

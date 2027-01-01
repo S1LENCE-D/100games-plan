@@ -11,6 +11,8 @@ data class PinballUiState(
     val ballsLeft: Int = PinballEngine.START_BALLS,
     val ball: PinballBall = PinballBall(50f, 132f, 0f, 0f),
     val bumpers: List<PinballBumper> = PinballEngine.BUMPERS,
+    val targets: List<PinballTarget> = PinballEngine.TARGETS,
+    val multiplier: Int = 1,
     val leftFlipper: PinballSegment = PinballSegment(22f, 146f, 40.5f, 153.4f),
     val rightFlipper: PinballSegment = PinballSegment(78f, 146f, 59.5f, 153.4f),
     val leftFlipperActive: Boolean = false,

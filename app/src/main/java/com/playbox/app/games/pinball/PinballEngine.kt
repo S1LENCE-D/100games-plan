@@ -22,6 +22,15 @@ data class PinballBumper(
     val points: Int,
 )
 
+/** 桌面中部的目标点；全部点亮一轮会提升倍率并首次奖励额外球。 */
+data class PinballTarget(
+    val x: Float,
+    val y: Float,
+    val radius: Float,
+    val points: Int,
+    val lit: Boolean = false,
+)
+
 data class PinballSegment(
     val pivotX: Float,
     val pivotY: Float,
@@ -37,6 +46,7 @@ class PinballEngine(seed: Long = Random.nextLong()) {
 
     private val random = Random(seed)
     private val cooldowns = FloatArray(BUMPERS.size)
+    private val targetCooldowns = FloatArray(TARGETS.size)
 
     var ball: PinballBall = PinballBall(50f, 132f, 0f, 0f)
         private set
@@ -59,14 +69,34 @@ class PinballEngine(seed: Long = Random.nextLong()) {
     var rightFlipperActive: Boolean = false
         private set
 
+    var multiplier: Int = 1
+        private set
+
+    var targets: List<PinballTarget> = TARGETS
+        private set
+
+    var extraBallAwarded: Boolean = false
+        private set
+
     val bumpers: List<PinballBumper> = BUMPERS
+
+    private var leftAngle: Float = LEFT_REST_ANGLE
+    private var rightAngle: Float = RIGHT_REST_ANGLE
 
     fun startGame() {
         score = 0
         ballsLeft = START_BALLS
         isGameOver = false
         isRunning = true
+        multiplier = 1
+        targets = TARGETS
+        extraBallAwarded = false
+        leftFlipperActive = false
+        rightFlipperActive = false
+        leftAngle = LEFT_REST_ANGLE
+        rightAngle = RIGHT_REST_ANGLE
         cooldowns.fill(0f)
+        targetCooldowns.fill(0f)
         launchBall()
     }
 
@@ -78,13 +108,13 @@ class PinballEngine(seed: Long = Random.nextLong()) {
     fun leftFlipperSegment(): PinballSegment = segment(
         pivotX = LEFT_PIVOT_X,
         pivotY = PIVOT_Y,
-        angle = if (leftFlipperActive) LEFT_ACTIVE_ANGLE else LEFT_REST_ANGLE,
+        angle = leftAngle,
     )
 
     fun rightFlipperSegment(): PinballSegment = segment(
         pivotX = RIGHT_PIVOT_X,
         pivotY = PIVOT_Y,
-        angle = if (rightFlipperActive) RIGHT_ACTIVE_ANGLE else RIGHT_REST_ANGLE,
+        angle = rightAngle,
     )
 
     fun update(delta: Float) {
@@ -95,6 +125,28 @@ class PinballEngine(seed: Long = Random.nextLong()) {
         for (index in cooldowns.indices) {
             cooldowns[index] = (cooldowns[index] - dt).coerceAtLeast(0f)
         }
+        for (index in targetCooldowns.indices) {
+            targetCooldowns[index] = (targetCooldowns[index] - dt).coerceAtLeast(0f)
+        }
+
+        // 挡板按角速度平滑摆动，并保留上一帧的位置做扫掠碰撞；
+        // 这样球停在挡板上时按下挡板也能被扫到并弹起，而不是被瞬移的挡板漏掉。
+        val oldLeftSegment = leftFlipperSegment()
+        val oldRightSegment = rightFlipperSegment()
+        val oldLeftAngle = leftAngle
+        val oldRightAngle = rightAngle
+        leftAngle = approachAngle(
+            current = leftAngle,
+            target = if (leftFlipperActive) LEFT_ACTIVE_ANGLE else LEFT_REST_ANGLE,
+            dt = dt,
+        )
+        rightAngle = approachAngle(
+            current = rightAngle,
+            target = if (rightFlipperActive) RIGHT_ACTIVE_ANGLE else RIGHT_REST_ANGLE,
+            dt = dt,
+        )
+        val leftOmega = (leftAngle - oldLeftAngle) / dt
+        val rightOmega = (rightAngle - oldRightAngle) / dt
 
         var x = ball.x
         var y = ball.y
@@ -122,8 +174,15 @@ class PinballEngine(seed: Long = Random.nextLong()) {
 
         val next = PinballBall(x, y, vx, vy)
         val afterBumpers = collideBumpers(next, dt)
-        val afterFlippers = collideFlippers(afterBumpers)
-        ball = afterFlippers
+        val afterTargets = collideTargets(afterBumpers)
+        val afterFlippers = collideFlippers(
+            input = afterTargets,
+            oldLeft = oldLeftSegment,
+            oldRight = oldRightSegment,
+            leftOmega = leftOmega,
+            rightOmega = rightOmega,
+        )
+        ball = limitSpeed(afterFlippers)
 
         if (ball.y > WORLD_HEIGHT + BALL_RADIUS + 2f) {
             loseBall()
@@ -156,7 +215,7 @@ class PinballEngine(seed: Long = Random.nextLong()) {
                     vy += ny * MIN_BUMPER_SPEED
                 }
                 if (cooldowns[index] <= 0f) {
-                    score += bumper.points
+                    addScore(bumper.points)
                     cooldowns[index] = BUMPER_COOLDOWN
                 }
             }
@@ -164,7 +223,59 @@ class PinballEngine(seed: Long = Random.nextLong()) {
         return PinballBall(x, y, vx, vy)
     }
 
-    private fun collideFlippers(input: PinballBall): PinballBall {
+    private fun collideTargets(input: PinballBall): PinballBall {
+        var x = input.x
+        var y = input.y
+        var vx = input.vx
+        var vy = input.vy
+        targets.forEachIndexed { index, target ->
+            val dx = x - target.x
+            val dy = y - target.y
+            val distance = hypot(dx, dy)
+            val minimum = target.radius + BALL_RADIUS
+            if (distance < minimum) {
+                val nx = if (distance > 0.001f) dx / distance else 0f
+                val ny = if (distance > 0.001f) dy / distance else -1f
+                val overlap = minimum - distance
+                x += nx * overlap
+                y += ny * overlap
+                val normalSpeed = vx * nx + vy * ny
+                if (normalSpeed < 0f) {
+                    vx -= (1f + TARGET_RESTITUTION) * normalSpeed * nx
+                    vy -= (1f + TARGET_RESTITUTION) * normalSpeed * ny
+                }
+                if (vx * nx + vy * ny < MIN_TARGET_SPEED) {
+                    vx += nx * MIN_TARGET_SPEED
+                    vy += ny * MIN_TARGET_SPEED
+                }
+                if (!target.lit && targetCooldowns[index] <= 0f) {
+                    addScore(target.points)
+                    targetCooldowns[index] = TARGET_COOLDOWN
+                    val updated = targets.toMutableList()
+                    updated[index] = target.copy(lit = true)
+                    if (updated.all { it.lit }) {
+                        multiplier = (multiplier + 1).coerceAtMost(MAX_MULTIPLIER)
+                        if (!extraBallAwarded) {
+                            extraBallAwarded = true
+                            ballsLeft += 1
+                        }
+                        targets = updated.map { it.copy(lit = false) }
+                    } else {
+                        targets = updated
+                    }
+                }
+            }
+        }
+        return PinballBall(x, y, vx, vy)
+    }
+
+    private fun collideFlippers(
+        input: PinballBall,
+        oldLeft: PinballSegment,
+        oldRight: PinballSegment,
+        leftOmega: Float,
+        rightOmega: Float,
+    ): PinballBall {
         var x = input.x
         var y = input.y
         var vx = input.vx
@@ -172,23 +283,38 @@ class PinballEngine(seed: Long = Random.nextLong()) {
         val nearFlippers = y > PIVOT_Y - FLIPPER_REACH
         if (!nearFlippers) return input
 
-        val segments = listOf(
-            leftFlipperSegment() to leftFlipperActive,
-            rightFlipperSegment() to rightFlipperActive,
+        val flippers = listOf(
+            Triple(leftFlipperSegment(), oldLeft, leftFlipperActive) to leftOmega,
+            Triple(rightFlipperSegment(), oldRight, rightFlipperActive) to rightOmega,
         )
-        for ((segment, active) in segments) {
-            val closest = closestPointOnSegment(x, y, segment)
+        for ((segments, omega) in flippers) {
+            val (newSegment, oldSegment, active) = segments
+            val newClosest = closestPointOnSegment(x, y, newSegment)
+            val oldClosest = closestPointOnSegment(x, y, oldSegment)
+            val newDistance = hypot(x - newClosest.x, y - newClosest.y)
+            val oldDistance = hypot(x - oldClosest.x, y - oldClosest.y)
+            val useOld = oldDistance < newDistance
+            val segment = if (useOld) oldSegment else newSegment
+            val closest = if (useOld) oldClosest else newClosest
+            val distance = if (useOld) oldDistance else newDistance
+            val minimum = BALL_RADIUS + FLIPPER_THICKNESS
+            val contactMargin = if (active) FLIPPER_CONTACT_MARGIN else 0f
+            if (distance >= minimum + contactMargin) continue
             val dx = x - closest.x
             val dy = y - closest.y
-            val distance = hypot(dx, dy)
-            val minimum = BALL_RADIUS + FLIPPER_THICKNESS
-            if (distance >= minimum) continue
             val nx = if (distance > 0.001f) dx / distance else 0f
             val ny = if (distance > 0.001f) dy / distance else 1f
             val overlap = minimum - distance
-            x += nx * overlap
-            y += ny * overlap
-            val normalSpeed = vx * nx + vy * ny
+            if (overlap > 0f) {
+                x += nx * overlap
+                y += ny * overlap
+            }
+            // 挡板表面接触点的速度：v = ω × r。
+            val rX = closest.x - segment.pivotX
+            val rY = closest.y - segment.pivotY
+            val surfaceVx = -omega * rY
+            val surfaceVy = omega * rX
+            val normalSpeed = (vx - surfaceVx) * nx + (vy - surfaceVy) * ny
             if (normalSpeed < 0f) {
                 vx -= (1f + FLIPPER_RESTITUTION) * normalSpeed * nx
                 vy -= (1f + FLIPPER_RESTITUTION) * normalSpeed * ny
@@ -199,6 +325,27 @@ class PinballEngine(seed: Long = Random.nextLong()) {
             }
         }
         return PinballBall(x, y, vx, vy)
+    }
+
+    private fun addScore(points: Int) {
+        score += points * multiplier
+    }
+
+    private fun limitSpeed(input: PinballBall): PinballBall {
+        val speed = hypot(input.vx, input.vy)
+        if (speed <= MAX_BALL_SPEED || speed <= 0.001f) return input
+        val factor = MAX_BALL_SPEED / speed
+        return input.copy(vx = input.vx * factor, vy = input.vy * factor)
+    }
+
+    private fun approachAngle(current: Float, target: Float, dt: Float): Float {
+        val difference = target - current
+        val maxStep = FLIPPER_ANGULAR_SPEED * dt
+        return if (kotlin.math.abs(difference) <= maxStep) {
+            target
+        } else {
+            current + if (difference > 0f) maxStep else -maxStep
+        }
     }
 
     private fun loseBall() {
@@ -227,6 +374,17 @@ class PinballEngine(seed: Long = Random.nextLong()) {
         ballsLeft = count
     }
 
+    internal fun setTargetsForTest(lit: List<Boolean>) {
+        targets = TARGETS.mapIndexed { index, target ->
+            target.copy(lit = lit.getOrElse(index) { false })
+        }
+        targetCooldowns.fill(0f)
+    }
+
+    internal fun setMultiplierForTest(value: Int) {
+        multiplier = value.coerceIn(1, MAX_MULTIPLIER)
+    }
+
     companion object {
         const val WORLD_WIDTH = 100f
         const val WORLD_HEIGHT = 160f
@@ -239,12 +397,20 @@ class PinballEngine(seed: Long = Random.nextLong()) {
         private const val BUMPER_RESTITUTION = 0.18f
         private const val MIN_BUMPER_SPEED = 32f
         private const val BUMPER_COOLDOWN = 0.18f
+        private const val TARGET_RESTITUTION = 0.26f
+        private const val MIN_TARGET_SPEED = 26f
+        private const val TARGET_COOLDOWN = 0.24f
+        private const val TARGET_POINTS = 50
+        const val MAX_MULTIPLIER = 5
         private const val FLIPPER_LENGTH = 20f
         private const val FLIPPER_THICKNESS = 2.3f
         private const val FLIPPER_REACH = 13f
         private const val FLIPPER_RESTITUTION = 0.12f
         private const val FLIPPER_ACTIVE_LIFT = 38f
         private const val FLIPPER_ACTIVE_X = 12f
+        private const val FLIPPER_ANGULAR_SPEED = 20f
+        private const val FLIPPER_CONTACT_MARGIN = 0.8f
+        private const val MAX_BALL_SPEED = 190f
 
         private const val PIVOT_Y = 146f
         private const val LEFT_PIVOT_X = 22f
@@ -258,6 +424,12 @@ class PinballEngine(seed: Long = Random.nextLong()) {
             PinballBumper(x = 27f, y = 54f, radius = 7.5f, points = 100),
             PinballBumper(x = 73f, y = 54f, radius = 7.5f, points = 100),
             PinballBumper(x = 50f, y = 30f, radius = 8.5f, points = 150),
+        )
+
+        val TARGETS = listOf(
+            PinballTarget(x = 22f, y = 104f, radius = 4.4f, points = TARGET_POINTS),
+            PinballTarget(x = 50f, y = 111f, radius = 4.4f, points = TARGET_POINTS),
+            PinballTarget(x = 78f, y = 104f, radius = 4.4f, points = TARGET_POINTS),
         )
 
         private fun segment(pivotX: Float, pivotY: Float, angle: Float): PinballSegment =

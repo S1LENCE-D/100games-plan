@@ -46,8 +46,9 @@ import kotlin.math.min
 private val PinballHelpLines = listOf(
     "按住棋盘左半边或右半边，控制左右挡板。",
     "小球撞击三个缓冲柱会得分，每个缓冲柱分值不同。",
+    "击中桌面中部的三个目标会点亮它们；一轮全部点亮可提升倍率，最高 ×5，并首次奖励一条额外球。",
     "每局三条球，小球从底部漏出会失去一条球。",
-    "挡板尽量向上弹球，争取更高分。",
+    "挡板尽量向上弹球，利用倍率争取更高分。",
 )
 
 @Composable
@@ -93,6 +94,10 @@ fun PinballScreen(
         onTogglePause = viewModel::togglePause,
         extraStats = listOf(
             GameStatusItem(label = "剩余球", value = uiState.ballsLeft.toString()),
+            GameStatusItem(
+                label = "目标 · 倍率",
+                value = "${uiState.targets.count { it.lit }}/${uiState.targets.size} · ×${uiState.multiplier}",
+            ),
         ),
         onHelpRequest = {
             if (uiState.hasStarted && !uiState.isGameOver && !uiState.isPaused) {
@@ -137,7 +142,7 @@ fun PinballScreen(
             GameReadyOverlay(
                 showTutorial = tutorialSeen == false,
                 title = "弹球",
-                description = "按住棋盘左半边或右半边控制左右挡板，把小球弹回去。每局三条球，漏球会失去一条。",
+                description = "按住棋盘左半边或右半边控制挡板，点亮三个目标可提升倍率，集齐一轮还会奖励额外球。每局三条球，漏球会失去一条。",
                 onStart = {
                     viewModel.markTutorialSeen()
                     viewModel.startGame()
@@ -193,6 +198,8 @@ private fun PinballBoard(
     val flipperRest = scheme.primary
     val flipperActive = scheme.tertiary
     val pivotColor = scheme.onPrimaryContainer
+    val targetUnlit = scheme.outline
+    val targetLit = scheme.tertiary
 
     Canvas(
         modifier = modifier.pointerInput(Unit) {
@@ -243,6 +250,33 @@ private fun PinballBoard(
                 style = Stroke(width = 1.8f * scale),
             )
             drawCircle(bumperCenter, radius = bumper.radius * 0.32f * scale, center = center)
+        }
+
+        state.targets.forEach { target ->
+            val center = Offset(x(target.x), y(target.y))
+            if (target.lit) {
+                drawCircle(
+                    color = targetLit.copy(alpha = 0.24f),
+                    radius = target.radius * 1.55f * scale,
+                    center = center,
+                )
+            }
+            drawCircle(
+                color = if (target.lit) targetLit else scheme.surfaceContainerHigh,
+                radius = target.radius * scale,
+                center = center,
+            )
+            drawCircle(
+                color = if (target.lit) targetLit else targetUnlit,
+                radius = target.radius * scale,
+                center = center,
+                style = Stroke(width = 1.8f * scale),
+            )
+            drawCircle(
+                color = if (target.lit) scheme.onTertiary else targetUnlit,
+                radius = target.radius * 0.34f * scale,
+                center = center,
+            )
         }
 
         fun drawFlipper(segment: PinballSegment, active: Boolean) {

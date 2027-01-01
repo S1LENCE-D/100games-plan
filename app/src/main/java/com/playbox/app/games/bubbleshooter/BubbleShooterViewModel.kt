@@ -33,6 +33,7 @@ class BubbleShooterViewModel(
     val uiState: StateFlow<BubbleShooterUiState> = _uiState.asStateFlow()
 
     private var gameOverHandled = false
+    private var nextFallingId = 0
 
     /** 开局：重置棋盘与分数并启动固定帧循环。 */
     fun startGame() {
@@ -40,6 +41,7 @@ class BubbleShooterViewModel(
         if (state.hasStarted && !state.isGameOver) return
         stopGameLoop()
         gameOverHandled = false
+        nextFallingId = 0
         engine.reset(seed = initialSeed)
         markGameOpenedOnce()
         _uiState.value = stateFromEngine(hasStarted = true)
@@ -88,6 +90,7 @@ class BubbleShooterViewModel(
     fun restart() {
         stopGameLoop()
         gameOverHandled = false
+        nextFallingId = 0
         engine.reset(seed = initialSeed)
         _uiState.value = stateFromEngine(hasStarted = true)
         startGameLoop(intervalMillis = { TICK_MILLIS }) { tick(TICK_MILLIS) }
@@ -95,8 +98,14 @@ class BubbleShooterViewModel(
 
     private fun tick(deltaMillis: Long) {
         val state = _uiState.value
-        if (!state.hasStarted || state.isPaused || state.isGameOver) return
+        if (!state.hasStarted || state.isPaused) return
+        if (state.fallingBubbles.isNotEmpty()) {
+            updateFalling(deltaMillis)
+            if (state.projectile == null) return
+        }
+        if (state.isGameOver) return
         if (state.projectile == null) return
+        val previousRows = state.rows
         engine.advance(deltaMillis / 1000f)
         val outcome = engine.lastOutcome
         if (outcome != null) {
@@ -105,8 +114,32 @@ class BubbleShooterViewModel(
                 outcome.attached != null -> FeedbackController.drop()
             }
         }
+        val falling = outcome?.fallen.orEmpty().mapNotNull { cell ->
+            val color = previousRows.getOrNull(cell.row)?.getOrNull(cell.col)
+                ?: return@mapNotNull null
+            FallingBubble(
+                id = nextFallingId++,
+                row = cell.row,
+                col = cell.col,
+                color = color,
+            )
+        }
         publish(engine.snapshot())
+        if (falling.isNotEmpty()) {
+            _uiState.update { it.copy(fallingBubbles = falling) }
+            return
+        }
         if (engine.isGameOver) finishGame(engine.isCleared)
+    }
+
+    private fun updateFalling(deltaMillis: Long) {
+        val state = _uiState.value
+        if (state.fallingBubbles.isEmpty()) return
+        val remaining = advanceFallingBubbles(state.fallingBubbles, deltaMillis)
+        _uiState.update { it.copy(fallingBubbles = remaining) }
+        if (remaining.isEmpty() && engine.isGameOver) {
+            finishGame(engine.isCleared)
+        }
     }
 
     private fun finishGame(cleared: Boolean) {

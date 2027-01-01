@@ -431,6 +431,21 @@ private fun DrawScope.drawBubbleShooterField(
         }
     }
 
+    // 悬空掉落的泡泡：加速下坠并逐渐透明消失，动画结束前不会立即弹出结算。
+    state.fallingBubbles.forEach { bubble ->
+        val progress = bubble.progress.coerceIn(0f, 1f)
+        val startX = BubbleShooterEngine.cellCenterX(bubble.row, bubble.col)
+        val startY = BubbleShooterEngine.cellCenterY(bubble.row)
+        val fallDistance = 2f * progress + 8f * progress * progress
+        drawBubble(
+            centerX = worldToX(startX),
+            centerY = worldToY(startY + fallDistance),
+            color = colorOf(bubble.color),
+            radius = bubbleRadius * (1f - 0.22f * progress),
+            alpha = (1f - progress).coerceIn(0f, 1f),
+        )
+    }
+
     // 飞行中的泡泡
     state.projectile?.let { projectile ->
         drawBubble(

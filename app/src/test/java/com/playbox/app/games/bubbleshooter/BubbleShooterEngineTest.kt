@@ -344,6 +344,21 @@ class BubbleShooterEngineTest {
         assertNull(first.lastOutcome)
     }
 
+    @Test
+    fun fallingBubbles_progressThenExpire() {
+        val bubbles = listOf(
+            FallingBubble(id = 1, row = 2, col = 3, color = 4),
+            FallingBubble(id = 2, row = 5, col = 1, color = 0),
+        )
+        val halfway = advanceFallingBubbles(bubbles, BUBBLE_FALL_DURATION_MILLIS / 2)
+        assertEquals(2, halfway.size)
+        assertEquals(0.5f, halfway.first().progress, 0.01f)
+
+        val after = advanceFallingBubbles(halfway, BUBBLE_FALL_DURATION_MILLIS / 2)
+        assertTrue(after.isEmpty())
+        assertTrue(advanceFallingBubbles(emptyList(), 100L).isEmpty())
+    }
+
     private fun rowsOf(vararg entries: Pair<Int, List<Int?>>): List<List<Int?>> {
         val rows = MutableList(BubbleShooterEngine.ROWS) { emptyList<Int?>() }
         for ((row, colors) in entries) {
