@@ -109,6 +109,7 @@ fun BackgroundCropDialog(
                     title = { Text("裁剪背景") },
                     onBack = onDismiss,
                     backContentDescription = "取消裁剪",
+                    useBackdropBlur = false,
                 )
                 when {
                     loading -> {

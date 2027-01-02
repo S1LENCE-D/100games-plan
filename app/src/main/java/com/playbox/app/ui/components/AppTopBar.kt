@@ -1,7 +1,12 @@
 package com.playbox.app.ui.components
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
@@ -19,12 +24,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.playbox.app.ui.theme.LocalAppDarkTheme
 
 /**
  * 顶栏操作项。图标以 lambda 传入，兼容 Material 图标和游戏自定义绘制的暂停图标。
@@ -39,8 +58,17 @@ data class AppTopBarAction(
 
 private const val MaxInlineTopBarActions = 2
 
-/** M3 TopAppBar 内容区高度；根层顶栏模糊用它叠加状态栏高度。 */
-internal val AppTopBarHeight = 64.dp
+/**
+ * 顶栏毛玻璃所需的背景信息：当前全局背景位图与根容器尺寸。
+ * 由根导航容器提供，顶栏内部据此绘制与根背景对齐的模糊副本。
+ */
+internal data class AppTopBarBackdrop(
+    val bitmap: Bitmap,
+    val rootWidth: Dp,
+    val rootHeight: Dp,
+)
+
+internal val LocalAppTopBarBackdrop = staticCompositionLocalOf<AppTopBarBackdrop?> { null }
 
 /**
  * 顶栏操作分布：不超过 3 项时全部直接展示；超过 3 项时保留前 2 项，其余进入溢出菜单。
@@ -67,16 +95,25 @@ fun AppTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     actionItems: List<AppTopBarAction>? = null,
     overflowContentDescription: String = "更多操作",
+    useBackdropBlur: Boolean = true,
 ) {
     var overflowExpanded by remember { mutableStateOf(false) }
-    TopAppBar(
-        title = title,
-        modifier = modifier,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent,
-        ),
-        navigationIcon = {
+    val backdrop = LocalAppTopBarBackdrop.current
+    Box(modifier = modifier.fillMaxWidth()) {
+        if (useBackdropBlur && backdrop != null) {
+            AppTopBarBackdropLayer(
+                backdrop = backdrop,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+        TopAppBar(
+            title = title,
+            modifier = Modifier.fillMaxWidth(),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+            ),
+            navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
                     Icon(
@@ -137,8 +174,9 @@ fun AppTopBar(
                     }
                 }
             }
-        },
-    )
+            },
+        )
+    }
 }
 
 /**
@@ -163,4 +201,53 @@ fun AppTopBarBrand(
         modifier = modifier,
         actions = actions,
     )
+}
+
+
+/**
+ * 顶栏毛玻璃层：模糊背景副本与遮罩在顶栏自身范围内绘制，
+ * 位于页面内容之上、顶栏标题与按钮之下；遮罩自上而下渐隐，使模糊强度向顶栏底部递减。
+ */
+@Composable
+private fun AppTopBarBackdropLayer(
+    backdrop: AppTopBarBackdrop,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .clipToBounds()
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to Color.Black,
+                            0.55f to Color.Black.copy(alpha = 0.78f),
+                            1f to Color.Transparent,
+                        ),
+                    ),
+                    blendMode = BlendMode.DstIn,
+                )
+            },
+    ) {
+        Image(
+            bitmap = backdrop.bitmap.asImageBitmap(),
+            contentDescription = null,
+            modifier = Modifier
+                .requiredSize(backdrop.rootWidth, backdrop.rootHeight)
+                .blur(
+                    radius = 24.dp,
+                    edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                ),
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.Center,
+        )
+        val scrimAlpha = if (LocalAppDarkTheme.current) 0.46f else 0.34f
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = scrimAlpha)),
+        )
+    }
 }
