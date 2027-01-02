@@ -20,4 +20,9 @@ data class PlayerStats(
     fun highScoreFor(gameId: GameId): Int = highScores[gameId] ?: 0
 
     fun playCountFor(gameId: GameId): Int = playCounts[gameId] ?: 0
+
+    fun playedInCategory(category: GameCategory): Int =
+        GameCatalog.all.count { game ->
+            game.category == category && playCountFor(game.id) > 0
+        }
 }

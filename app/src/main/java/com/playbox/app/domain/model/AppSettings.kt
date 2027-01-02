@@ -49,4 +49,5 @@ data class AppSettings(
     val nearbyRoomName: String = "我的房间",
     val supportPromptLastShownAt: Long = 0L,
     val supportPromptDisabled: Boolean = false,
+    val customBackgroundPath: String = "",
 )

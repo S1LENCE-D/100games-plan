@@ -36,4 +36,6 @@ interface SettingsRepository {
     suspend fun setSupportPromptLastShownAt(epochMillis: Long)
 
     suspend fun setSupportPromptDisabled(disabled: Boolean)
+
+    suspend fun setCustomBackgroundPath(path: String)
 }

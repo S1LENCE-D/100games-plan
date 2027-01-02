@@ -7,11 +7,21 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -25,15 +35,55 @@ import com.playbox.app.ui.screens.home.HomeRouteScreen
 import com.playbox.app.ui.screens.nearby.NearbyRouteScreen
 import com.playbox.app.ui.screens.settings.SettingsRouteScreen
 import com.playbox.app.games.GameHostScreen
+import com.playbox.app.ui.screens.settings.BackgroundImageStore
 import com.playbox.app.ui.theme.AppMotion
+import com.playbox.app.ui.theme.LocalAppDarkTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import android.graphics.Bitmap
 
 @Composable
-fun HundredGamesApp(container: AppContainer) {
+fun HundredGamesApp(
+    container: AppContainer,
+    backgroundImagePath: String = "",
+) {
     val navController = rememberNavController()
-    HundredGamesNavHost(
-        container = container,
-        navController = navController,
-    )
+    Box(
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        AppBackdrop(path = backgroundImagePath)
+        HundredGamesNavHost(
+            container = container,
+            navController = navController,
+        )
+    }
+}
+
+@Composable
+private fun AppBackdrop(path: String) {
+    var bitmap by remember(path) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(path) {
+        bitmap = if (path.isBlank()) {
+            null
+        } else {
+            withContext(Dispatchers.IO) { BackgroundImageStore.decodeFile(path) }
+        }
+    }
+    bitmap?.let { image ->
+        Image(
+            bitmap = image.asImageBitmap(),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.Center,
+        )
+        val scrimAlpha = if (LocalAppDarkTheme.current) 0.56f else 0.74f
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background.copy(alpha = scrimAlpha)),
+        )
+    }
 }
 
 @Composable
@@ -60,9 +110,7 @@ private fun HundredGamesNavHost(
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+        modifier = Modifier.fillMaxSize(),
         enterTransition = {
             slideInHorizontally(
                 animationSpec = tween(

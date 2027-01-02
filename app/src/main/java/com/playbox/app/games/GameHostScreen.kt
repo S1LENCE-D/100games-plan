@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import com.playbox.app.AppContainer
 import com.playbox.app.domain.model.GameCatalog
@@ -81,7 +82,8 @@ fun GameHostScreen(
         val name = gameId?.let(GameCatalog::findById)?.name ?: "该游戏"
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
             topBar = {
                 AppTopBar(
                     title = { Text(text = "游戏") },

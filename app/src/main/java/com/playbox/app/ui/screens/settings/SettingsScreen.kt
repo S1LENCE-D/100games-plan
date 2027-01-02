@@ -1,6 +1,9 @@
 package com.playbox.app.ui.screens.settings
 
+import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
@@ -45,9 +49,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -83,6 +90,7 @@ import com.playbox.app.ui.theme.lightScheme
 import com.playbox.app.ui.util.TrackScreen
 import com.playbox.app.diagnostics.TrackRecomposition
 import com.playbox.app.ui.util.ScrollProbe
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsRouteScreen(
@@ -105,6 +113,8 @@ fun SettingsRouteScreen(
         viewModel.events.collect { event ->
             val message = when (event) {
                 SettingsEvent.RecordsCleared -> "所有游戏记录已清除"
+                SettingsEvent.BackgroundUpdated -> "全局背景已更新"
+                SettingsEvent.BackgroundCleared -> "已恢复默认背景"
                 SettingsEvent.OperationFailed -> "操作失败，请稍后再试"
             }
             snackbarHostState.showSnackbar(message)
@@ -122,6 +132,8 @@ fun SettingsRouteScreen(
         onHapticsEnabledChanged = viewModel::setHapticsEnabled,
         onPredictiveBackChanged = viewModel::setPredictiveBackEnabled,
         onClearRecords = viewModel::clearGameRecords,
+        onSetCustomBackground = viewModel::setCustomBackgroundPath,
+        onClearCustomBackground = viewModel::clearCustomBackground,
         onOpenDiagnostics = onOpenDiagnostics,
         onOpenDonation = onOpenDonation,
     )
@@ -140,18 +152,29 @@ fun SettingsScreen(
     onHapticsEnabledChanged: (Boolean) -> Unit,
     onPredictiveBackChanged: (Boolean) -> Unit,
     onClearRecords: () -> Unit,
+    onSetCustomBackground: (String) -> Unit,
+    onClearCustomBackground: () -> Unit,
     onOpenDiagnostics: () -> Unit,
     onOpenDonation: () -> Unit,
 ) {
     TrackRecomposition("SettingsScreen")
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var showClearConfirmation by rememberSaveable { mutableStateOf(false) }
+    var pendingBackgroundUri by remember { mutableStateOf<Uri?>(null) }
+    val backgroundPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent(),
+    ) { uri ->
+        if (uri != null) pendingBackgroundUri = uri
+    }
     val scrollState = rememberScrollState()
     ScrollProbe(screen = "设置") { scrollState.isScrollInProgress }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TrackRecomposition("SettingsTopBar")
             AppTopBar(
@@ -216,6 +239,70 @@ fun SettingsScreen(
                     dynamicColorEnabled = uiState.settings.dynamicColorEnabled,
                     onSelect = onColorPaletteSelected,
                 )
+            }
+
+            Spacer(modifier = Modifier.height(AppSpacing.xl))
+            SettingsSectionTitle(text = "全局背景")
+            SoftCard(
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(AppSpacing.lg)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AppIconBadge(icon = Icons.Filled.Image)
+                        Spacer(modifier = Modifier.width(AppSpacing.md))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "自定义全局背景",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = if (uiState.settings.customBackgroundPath.isBlank()) {
+                                    "当前使用默认背景"
+                                } else {
+                                    "已应用自定义背景"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(AppSpacing.md))
+                    Text(
+                        text = "从相册选择一张图片，在应用内裁剪为 9:16 竖图后，应用到大厅、设置与全部游戏页面。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(AppSpacing.lg))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                    ) {
+                        AppButton(
+                            onClick = { backgroundPicker.launch("image/*") },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                text = if (uiState.settings.customBackgroundPath.isBlank()) {
+                                    "选择图片"
+                                } else {
+                                    "更换图片"
+                                },
+                            )
+                        }
+                        if (uiState.settings.customBackgroundPath.isNotBlank()) {
+                            AppButton(
+                                onClick = {
+                                    BackgroundImageStore.delete(uiState.settings.customBackgroundPath)
+                                    onClearCustomBackground()
+                                },
+                                variant = AppButtonVariant.Tonal,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("恢复默认")
+                            }
+                        }
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(AppSpacing.xl))
@@ -469,6 +556,29 @@ fun SettingsScreen(
             onDismiss = { showClearConfirmation = false },
             icon = Icons.Filled.Warning,
             destructive = true,
+        )
+    }
+
+    pendingBackgroundUri?.let { uri ->
+        BackgroundCropDialog(
+            uri = uri,
+            onDismiss = { pendingBackgroundUri = null },
+            onConfirm = { bitmap ->
+                pendingBackgroundUri = null
+                scope.launch {
+                    val path = BackgroundImageStore.save(
+                        context = context,
+                        bitmap = bitmap,
+                        previousPath = uiState.settings.customBackgroundPath,
+                    )
+                    if (path == null) {
+                        snackbarHostState.showSnackbar("背景保存失败，请重试")
+                    } else {
+                        onSetCustomBackground(path)
+                    }
+                    if (!bitmap.isRecycled) bitmap.recycle()
+                }
+            },
         )
     }
 }

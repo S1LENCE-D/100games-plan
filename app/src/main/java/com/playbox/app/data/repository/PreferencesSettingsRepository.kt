@@ -54,6 +54,9 @@ class PreferencesSettingsRepository(
                     ?: "我的房间",
                 supportPromptLastShownAt = preferences[SUPPORT_PROMPT_LAST_SHOWN_AT_KEY] ?: 0L,
                 supportPromptDisabled = preferences[SUPPORT_PROMPT_DISABLED_KEY] ?: false,
+                customBackgroundPath = preferences[CUSTOM_BACKGROUND_PATH_KEY]
+                    ?.takeIf { path -> path.isNotBlank() && java.io.File(path).isFile }
+                    ?: "",
             )
         }
         .distinctUntilChanged()
@@ -142,6 +145,17 @@ class PreferencesSettingsRepository(
         }
     }
 
+    override suspend fun setCustomBackgroundPath(path: String) {
+        dataStore.edit { preferences ->
+            val normalized = path.trim().take(512)
+            if (normalized.isEmpty()) {
+                preferences.remove(CUSTOM_BACKGROUND_PATH_KEY)
+            } else {
+                preferences[CUSTOM_BACKGROUND_PATH_KEY] = normalized
+            }
+        }
+    }
+
     private companion object {
         val THEME_MODE_KEY = stringPreferencesKey("settings_theme_mode")
         val DYNAMIC_COLOR_ENABLED_KEY = booleanPreferencesKey("settings_dynamic_color_enabled")
@@ -157,5 +171,6 @@ class PreferencesSettingsRepository(
         val NEARBY_ROOM_NAME_KEY = stringPreferencesKey("settings_nearby_room_name")
         val SUPPORT_PROMPT_LAST_SHOWN_AT_KEY = longPreferencesKey("settings_support_prompt_last_shown_at")
         val SUPPORT_PROMPT_DISABLED_KEY = booleanPreferencesKey("settings_support_prompt_disabled")
+        val CUSTOM_BACKGROUND_PATH_KEY = stringPreferencesKey("settings_custom_background_path")
     }
 }

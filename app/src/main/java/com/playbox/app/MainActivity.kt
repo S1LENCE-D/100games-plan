@@ -77,7 +77,10 @@ class MainActivity : ComponentActivity() {
                     dynamicColor = settings.dynamicColorEnabled,
                     colorPalette = settings.colorPalette,
                 ) {
-                    HundredGamesApp(container = (application as HundredGamesApplication).container)
+                    HundredGamesApp(
+                        container = (application as HundredGamesApplication).container,
+                        backgroundImagePath = settings.customBackgroundPath,
+                    )
                 }
             }
         }

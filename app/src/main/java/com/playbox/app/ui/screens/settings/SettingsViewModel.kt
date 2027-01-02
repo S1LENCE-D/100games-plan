@@ -63,6 +63,28 @@ class SettingsViewModel(
         launchWrite { settingsRepository.setPredictiveBackEnabled(enabled) }
     }
 
+    fun setCustomBackgroundPath(path: String) {
+        viewModelScope.launch {
+            runCatching { settingsRepository.setCustomBackgroundPath(path) }
+                .onSuccess { eventsChannel.send(SettingsEvent.BackgroundUpdated) }
+                .onFailure { throwable ->
+                    AppLogger.warn("Settings", "保存自定义背景失败", throwable)
+                    eventsChannel.send(SettingsEvent.OperationFailed)
+                }
+        }
+    }
+
+    fun clearCustomBackground() {
+        viewModelScope.launch {
+            runCatching { settingsRepository.setCustomBackgroundPath("") }
+                .onSuccess { eventsChannel.send(SettingsEvent.BackgroundCleared) }
+                .onFailure { throwable ->
+                    AppLogger.warn("Settings", "恢复默认背景失败", throwable)
+                    eventsChannel.send(SettingsEvent.OperationFailed)
+                }
+        }
+    }
+
     fun clearGameRecords() {
         viewModelScope.launch {
             runCatching { statsRepository.clearAllRecords() }

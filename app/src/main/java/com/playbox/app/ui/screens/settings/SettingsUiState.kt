@@ -11,5 +11,7 @@ data class SettingsUiState(
 
 sealed interface SettingsEvent {
     data object RecordsCleared : SettingsEvent
+    data object BackgroundUpdated : SettingsEvent
+    data object BackgroundCleared : SettingsEvent
     data object OperationFailed : SettingsEvent
 }

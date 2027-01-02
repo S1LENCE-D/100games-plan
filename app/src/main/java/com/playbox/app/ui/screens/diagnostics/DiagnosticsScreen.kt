@@ -129,7 +129,8 @@ fun DiagnosticsScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TrackRecomposition("DiagnosticsTopBar")
             AppTopBar(

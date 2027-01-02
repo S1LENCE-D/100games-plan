@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,6 +71,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playbox.app.AppContainer
+import com.playbox.app.domain.model.AchievementGroup
 import com.playbox.app.domain.model.AchievementProgress
 import com.playbox.app.domain.model.GameCatalog
 import com.playbox.app.domain.model.GameId
@@ -178,7 +180,8 @@ fun HomeScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TrackRecomposition("HomeTopBar")
             // 使用标准高度顶栏：标题紧贴系统栏下方，减少顶部空白，也降低首帧测量成本。
@@ -540,11 +543,26 @@ private fun AchievementSheet(
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
             Spacer(modifier = Modifier.height(AppSpacing.lg))
-            achievements.forEachIndexed { index, progress ->
-                if (index > 0) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            val grouped = AchievementGroup.entries.mapNotNull { group ->
+                val items = achievements.filter { it.achievement.group == group }
+                if (items.isEmpty()) null else group to items
+            }
+            grouped.forEachIndexed { groupIndex, (group, items) ->
+                if (groupIndex > 0) {
+                    Spacer(modifier = Modifier.height(AppSpacing.lg))
                 }
-                AchievementRow(progress = progress)
+                Text(
+                    text = "${group.label} · ${items.count { it.isUnlocked }}/${items.size}",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(modifier = Modifier.height(AppSpacing.sm))
+                items.forEachIndexed { index, progress ->
+                    if (index > 0) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                    AchievementRow(progress = progress)
+                }
             }
         }
     }
@@ -594,6 +612,20 @@ private fun AchievementRow(progress: AchievementProgress) {
                 text = progress.achievement.description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
+            LinearProgressIndicator(
+                progress = { progress.fraction },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(CircleShape),
+                color = if (unlocked) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                },
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
         }
         Spacer(modifier = Modifier.width(AppSpacing.md))
