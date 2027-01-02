@@ -15,7 +15,7 @@ interface SettingsRepository {
 
     suspend fun setDynamicColorEnabled(enabled: Boolean)
 
-    suspend fun setColorPalette(palette: AppColorPalette)
+    suspend fun setColorPalette(palette: AppColorPalette, userSelected: Boolean = true)
 
     suspend fun setSoundEnabled(enabled: Boolean)
 

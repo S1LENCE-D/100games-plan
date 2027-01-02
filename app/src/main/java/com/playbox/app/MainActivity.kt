@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
                     themeMode = settings.themeMode,
                     dynamicColor = settings.dynamicColorEnabled,
                     colorPalette = settings.colorPalette,
+                    backgroundImagePath = settings.customBackgroundPath,
                 ) {
                     HundredGamesApp(
                         container = (application as HundredGamesApplication).container,

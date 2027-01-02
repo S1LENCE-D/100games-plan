@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 
 /**
  * 顶栏操作项。图标以 lambda 传入，兼容 Material 图标和游戏自定义绘制的暂停图标。
@@ -37,6 +38,9 @@ data class AppTopBarAction(
 )
 
 private const val MaxInlineTopBarActions = 2
+
+/** M3 TopAppBar 内容区高度；根层顶栏模糊用它叠加状态栏高度。 */
+internal val AppTopBarHeight = 64.dp
 
 /**
  * 顶栏操作分布：不超过 3 项时全部直接展示；超过 3 项时保留前 2 项，其余进入溢出菜单。

@@ -6,6 +6,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import com.playbox.app.domain.model.AppColorPalette
 
+/** 图片取色方案里按最大对比度选择的前景色；集中放在令牌文件内。 */
+internal val ImageOnLightContent = Color(0xFF111111)
+internal val ImageOnDarkContent = Color(0xFFFFFFFF)
+
 /*
  * 自定义调色板由 Material Color Utilities 的 Tonal Spot 方案从种子色生成。
  * 未使用动态取色的设备或关闭动态取色后，应用会完整采用这里的 ColorScheme。
@@ -412,6 +416,7 @@ internal fun AppColorPalette.lightScheme(): ColorScheme = when (this) {
     AppColorPalette.FOREST -> ForestLight
     AppColorPalette.SUNSET -> SunsetLight
     AppColorPalette.BERRY -> BerryLight
+    AppColorPalette.IMAGE -> BrandLight
 }
 
 internal fun AppColorPalette.darkScheme(): ColorScheme = when (this) {
@@ -420,4 +425,5 @@ internal fun AppColorPalette.darkScheme(): ColorScheme = when (this) {
     AppColorPalette.FOREST -> ForestDark
     AppColorPalette.SUNSET -> SunsetDark
     AppColorPalette.BERRY -> BerryDark
+    AppColorPalette.IMAGE -> BrandDark
 }

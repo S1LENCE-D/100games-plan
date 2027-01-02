@@ -28,13 +28,24 @@ class PreferencesSettingsRepository(
     override val settings: Flow<AppSettings> = dataStore.safeData
         .map { preferences ->
             val storedTheme = preferences[THEME_MODE_KEY]
+            val storedPalette = preferences[COLOR_PALETTE_KEY]
+                ?.let { name -> AppColorPalette.entries.firstOrNull { it.name == name } }
+                ?: AppColorPalette.BRAND
+            val customBackgroundPath = preferences[CUSTOM_BACKGROUND_PATH_KEY]
+                ?.takeIf { path -> path.isNotBlank() && java.io.File(path).isFile }
+                ?: ""
+            val paletteUserSelected = preferences[PALETTE_USER_SELECTED_KEY] ?: false
+            val effectivePalette = if (customBackgroundPath.isNotBlank() && !paletteUserSelected) {
+                AppColorPalette.IMAGE
+            } else {
+                storedPalette
+            }
             AppSettings(
                 themeMode = ThemeMode.entries.firstOrNull { it.name == storedTheme }
                     ?: ThemeMode.SYSTEM,
                 dynamicColorEnabled = preferences[DYNAMIC_COLOR_ENABLED_KEY] ?: true,
-                colorPalette = preferences[COLOR_PALETTE_KEY]
-                    ?.let { name -> AppColorPalette.entries.firstOrNull { it.name == name } }
-                    ?: AppColorPalette.BRAND,
+                colorPalette = effectivePalette,
+                paletteUserSelected = paletteUserSelected,
                 soundEnabled = preferences[SOUND_ENABLED_KEY] ?: true,
                 hapticsEnabled = preferences[HAPTICS_ENABLED_KEY] ?: true,
                 predictiveBackEnabled = preferences[PREDICTIVE_BACK_ENABLED_KEY] ?: true,
@@ -54,9 +65,7 @@ class PreferencesSettingsRepository(
                     ?: "我的房间",
                 supportPromptLastShownAt = preferences[SUPPORT_PROMPT_LAST_SHOWN_AT_KEY] ?: 0L,
                 supportPromptDisabled = preferences[SUPPORT_PROMPT_DISABLED_KEY] ?: false,
-                customBackgroundPath = preferences[CUSTOM_BACKGROUND_PATH_KEY]
-                    ?.takeIf { path -> path.isNotBlank() && java.io.File(path).isFile }
-                    ?: "",
+                customBackgroundPath = customBackgroundPath,
             )
         }
         .distinctUntilChanged()
@@ -77,10 +86,11 @@ class PreferencesSettingsRepository(
      * 调色板与动态取色在同一个 DataStore 事务中提交，避免先切换调色板、
      * 再关闭动态色造成两次全应用主题重组和可见闪烁。
      */
-    override suspend fun setColorPalette(palette: AppColorPalette) {
+    override suspend fun setColorPalette(palette: AppColorPalette, userSelected: Boolean) {
         dataStore.edit { preferences ->
             preferences[COLOR_PALETTE_KEY] = palette.name
             preferences[DYNAMIC_COLOR_ENABLED_KEY] = false
+            preferences[PALETTE_USER_SELECTED_KEY] = userSelected
         }
     }
 
@@ -160,6 +170,7 @@ class PreferencesSettingsRepository(
         val THEME_MODE_KEY = stringPreferencesKey("settings_theme_mode")
         val DYNAMIC_COLOR_ENABLED_KEY = booleanPreferencesKey("settings_dynamic_color_enabled")
         val COLOR_PALETTE_KEY = stringPreferencesKey("settings_color_palette")
+        val PALETTE_USER_SELECTED_KEY = booleanPreferencesKey("settings_palette_user_selected")
         val SOUND_ENABLED_KEY = booleanPreferencesKey("settings_sound_enabled")
         val HAPTICS_ENABLED_KEY = booleanPreferencesKey("settings_haptics_enabled")
         val PREDICTIVE_BACK_ENABLED_KEY = booleanPreferencesKey("settings_predictive_back_enabled")

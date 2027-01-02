@@ -65,7 +65,12 @@ class SettingsViewModel(
 
     fun setCustomBackgroundPath(path: String) {
         viewModelScope.launch {
-            runCatching { settingsRepository.setCustomBackgroundPath(path) }
+            runCatching {
+                settingsRepository.setCustomBackgroundPath(path)
+                // 自定义背景默认按图片取色，避免继续沿用旧调色板或系统壁纸色。
+                settingsRepository.setColorPalette(AppColorPalette.IMAGE, userSelected = false)
+                settingsRepository.setDynamicColorEnabled(false)
+            }
                 .onSuccess { eventsChannel.send(SettingsEvent.BackgroundUpdated) }
                 .onFailure { throwable ->
                     AppLogger.warn("Settings", "保存自定义背景失败", throwable)
@@ -76,7 +81,12 @@ class SettingsViewModel(
 
     fun clearCustomBackground() {
         viewModelScope.launch {
-            runCatching { settingsRepository.setCustomBackgroundPath("") }
+            runCatching {
+                settingsRepository.setCustomBackgroundPath("")
+                if (uiState.value.settings.colorPalette == AppColorPalette.IMAGE) {
+                    settingsRepository.setColorPalette(AppColorPalette.BRAND, userSelected = false)
+                }
+            }
                 .onSuccess { eventsChannel.send(SettingsEvent.BackgroundCleared) }
                 .onFailure { throwable ->
                     AppLogger.warn("Settings", "恢复默认背景失败", throwable)

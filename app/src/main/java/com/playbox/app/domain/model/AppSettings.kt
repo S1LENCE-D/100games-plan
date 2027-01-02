@@ -31,6 +31,7 @@ enum class AppColorPalette {
     FOREST,
     SUNSET,
     BERRY,
+    IMAGE,
 }
 
 @Immutable
@@ -38,6 +39,8 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColorEnabled: Boolean = true,
     val colorPalette: AppColorPalette = AppColorPalette.BRAND,
+    /** 用户是否手动选过调色板；否则有自定义背景时默认按图片取色。 */
+    val paletteUserSelected: Boolean = false,
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val predictiveBackEnabled: Boolean = true,

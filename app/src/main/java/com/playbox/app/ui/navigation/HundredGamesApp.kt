@@ -10,7 +10,19 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +47,7 @@ import com.playbox.app.ui.screens.home.HomeRouteScreen
 import com.playbox.app.ui.screens.nearby.NearbyRouteScreen
 import com.playbox.app.ui.screens.settings.SettingsRouteScreen
 import com.playbox.app.games.GameHostScreen
+import com.playbox.app.ui.components.AppTopBarHeight
 import com.playbox.app.ui.screens.settings.BackgroundImageStore
 import com.playbox.app.ui.theme.AppMotion
 import com.playbox.app.ui.theme.LocalAppDarkTheme
@@ -48,10 +61,25 @@ fun HundredGamesApp(
     backgroundImagePath: String = "",
 ) {
     val navController = rememberNavController()
-    Box(
+    var backdrop by remember(backgroundImagePath) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(backgroundImagePath) {
+        backdrop = if (backgroundImagePath.isBlank()) {
+            null
+        } else {
+            withContext(Dispatchers.IO) { BackgroundImageStore.decodeFile(backgroundImagePath) }
+        }
+    }
+    BoxWithConstraints(
         modifier = Modifier.fillMaxSize(),
     ) {
-        AppBackdrop(path = backgroundImagePath)
+        AppBackdrop(bitmap = backdrop)
+        backdrop?.let { image ->
+            TopBarBlur(
+                bitmap = image,
+                rootWidth = maxWidth,
+                rootHeight = maxHeight,
+            )
+        }
         HundredGamesNavHost(
             container = container,
             navController = navController,
@@ -60,15 +88,7 @@ fun HundredGamesApp(
 }
 
 @Composable
-private fun AppBackdrop(path: String) {
-    var bitmap by remember(path) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(path) {
-        bitmap = if (path.isBlank()) {
-            null
-        } else {
-            withContext(Dispatchers.IO) { BackgroundImageStore.decodeFile(path) }
-        }
-    }
+private fun AppBackdrop(bitmap: Bitmap?) {
     bitmap?.let { image ->
         Image(
             bitmap = image.asImageBitmap(),
@@ -82,6 +102,47 @@ private fun AppBackdrop(path: String) {
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background.copy(alpha = scrimAlpha)),
+        )
+    }
+}
+
+/**
+ * 顶栏毛玻璃：在根层绘制一份全屏背景的模糊副本，只露出顶栏区域。
+ * 顶栏本身保持透明；模糊层位于 NavHost 下方，因此不会模糊标题和按钮。
+ */
+@Composable
+private fun TopBarBlur(
+    bitmap: Bitmap,
+    rootWidth: Dp,
+    rootHeight: Dp,
+) {
+    val statusBarHeight = with(LocalDensity.current) {
+        WindowInsets.statusBars.getTop(this).toDp()
+    }
+    val regionHeight = statusBarHeight + AppTopBarHeight
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(regionHeight)
+            .clipToBounds(),
+    ) {
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = null,
+            modifier = Modifier
+                .requiredSize(rootWidth, rootHeight)
+                .blur(
+                    radius = 24.dp,
+                    edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                ),
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.Center,
+        )
+        val scrimAlpha = if (LocalAppDarkTheme.current) 0.46f else 0.34f
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = scrimAlpha)),
         )
     }
 }

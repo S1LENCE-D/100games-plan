@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -85,6 +86,7 @@ import com.playbox.app.domain.model.AppColorPalette
 import com.playbox.app.domain.model.ThemeMode
 import com.playbox.app.ui.theme.AppMotion
 import com.playbox.app.ui.theme.LocalAppDarkTheme
+import com.playbox.app.ui.theme.LocalAppImageScheme
 import com.playbox.app.ui.theme.darkScheme
 import com.playbox.app.ui.theme.lightScheme
 import com.playbox.app.ui.util.TrackScreen
@@ -237,6 +239,7 @@ fun SettingsScreen(
                 ColorPaletteChooser(
                     selected = uiState.settings.colorPalette,
                     dynamicColorEnabled = uiState.settings.dynamicColorEnabled,
+                    hasCustomBackground = uiState.settings.customBackgroundPath.isNotBlank(),
                     onSelect = onColorPaletteSelected,
                 )
             }
@@ -268,7 +271,7 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(AppSpacing.md))
                     Text(
-                        text = "从相册选择一张图片，在应用内裁剪为 9:16 竖图后，应用到大厅、设置与全部游戏页面。",
+                        text = "从相册选择一张图片，在应用内裁剪为 9:16 竖图后，应用到大厅、设置与全部游戏页面。设置后界面主题色默认按图片取色，可在上方调色板中手动切换。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -602,8 +605,16 @@ private fun SettingsSectionTitle(text: String) {
 private fun ColorPaletteChooser(
     selected: AppColorPalette,
     dynamicColorEnabled: Boolean,
+    hasCustomBackground: Boolean,
     onSelect: (AppColorPalette) -> Unit,
 ) {
+    val helperText = when {
+        hasCustomBackground && selected == AppColorPalette.IMAGE ->
+            "自定义背景默认按图片取色；可在上方切换其他调色板。"
+        dynamicColorEnabled -> "动态取色当前优先；点选调色板会自动关闭动态取色。"
+        hasCustomBackground -> "已手动选择调色板；点选“图片取色”可恢复按背景图片取色。"
+        else -> "调色板会应用到大厅、设置与全部游戏界面；设置自定义背景后可使用图片取色。"
+    }
     Column(modifier = Modifier.padding(AppSpacing.lg)) {
         Text(
             text = "选择一套 Material 3 主题色调",
@@ -611,31 +622,37 @@ private fun ColorPaletteChooser(
         )
         Spacer(modifier = Modifier.height(AppSpacing.xs))
         Text(
-            text = if (dynamicColorEnabled) {
-                "动态取色当前优先；点选调色板会自动关闭动态取色。"
-            } else {
-                "调色板会应用到大厅、设置与全部游戏界面。"
-            },
+            text = helperText,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(AppSpacing.md))
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val gap = AppSpacing.xs
-            val swatchSize = (((maxWidth - gap * 4) / 5f) * 0.62f)
+            val columns = 3
+            val swatchSize = (((maxWidth - gap * (columns - 1)) / columns) * 0.62f)
                 .coerceIn(44.dp, 64.dp)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(gap),
-            ) {
-                AppColorPalette.entries.forEach { palette ->
-                    PaletteOption(
-                        palette = palette,
-                        selected = selected == palette,
-                        swatchSize = swatchSize,
-                        onClick = { onSelect(palette) },
-                        modifier = Modifier.weight(1f),
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+                AppColorPalette.entries.chunked(columns).forEach { rowPalettes ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                    ) {
+                        rowPalettes.forEach { palette ->
+                            val enabled = palette != AppColorPalette.IMAGE || hasCustomBackground
+                            PaletteOption(
+                                palette = palette,
+                                selected = selected == palette,
+                                enabled = enabled,
+                                swatchSize = swatchSize,
+                                onClick = { onSelect(palette) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        repeat(columns - rowPalettes.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }
@@ -646,11 +663,18 @@ private fun ColorPaletteChooser(
 private fun PaletteOption(
     palette: AppColorPalette,
     selected: Boolean,
+    enabled: Boolean,
     swatchSize: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val previewScheme = if (LocalAppDarkTheme.current) palette.darkScheme() else palette.lightScheme()
+    val imageScheme = LocalAppImageScheme.current
+    val fallback = if (LocalAppDarkTheme.current) palette.darkScheme() else palette.lightScheme()
+    val previewScheme = if (palette == AppColorPalette.IMAGE && imageScheme != null) {
+        imageScheme
+    } else {
+        fallback
+    }
     val borderColor by animateColorAsState(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.primary
@@ -673,9 +697,11 @@ private fun PaletteOption(
     Column(
         modifier = modifier
             .heightIn(min = 80.dp)
+            .alpha(if (enabled) 1f else 0.42f)
             .clip(MaterialTheme.shapes.medium)
             .selectable(
                 selected = selected,
+                enabled = enabled,
                 onClick = onClick,
                 role = Role.RadioButton,
             )
@@ -724,6 +750,7 @@ private fun AppColorPalette.displayName(): String = when (this) {
     AppColorPalette.FOREST -> "森林"
     AppColorPalette.SUNSET -> "日落"
     AppColorPalette.BERRY -> "莓果"
+    AppColorPalette.IMAGE -> "图片取色"
 }
 
 @Composable
